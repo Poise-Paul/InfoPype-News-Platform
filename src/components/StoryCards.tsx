@@ -68,7 +68,7 @@ const hover = 'hover:text-orange-dark transition-colors'
 export function BlockTitle({ title, href, cta = 'See all', icon, dark = false }: { title: string; href?: string; cta?: string; icon?: React.ReactNode; dark?: boolean }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
-      <h2 className={`flex items-center gap-1.5 font-serif text-[19px] font-bold tracking-[-0.01em] ${dark ? 'text-white' : 'text-ink'}`}>
+      <h2 className={`title-rule flex items-center gap-1.5 font-serif text-[19px] font-bold tracking-[-0.01em] ${dark ? 'text-white' : 'text-ink'}`}>
         {title}
         {icon}
       </h2>
@@ -85,7 +85,7 @@ export function BlockTitle({ title, href, cta = 'See all', icon, dark = false }:
 export function DisplayTitle({ title, href, cta }: { title: string; href?: string; cta?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 className="relative pb-2 font-display text-[26px] font-extrabold tracking-[-0.03em] after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-12 after:rounded after:bg-orange">
+      <h2 className="title-rule font-display text-[26px] font-extrabold tracking-[-0.03em]">
         {title}
       </h2>
       {href && (
@@ -222,7 +222,7 @@ export function TrendingCard({ stories, title = 'Trending now' }: { stories: Sto
   if (!stories.length) return null
   return (
     <section className="rounded-xl border border-line bg-white p-5">
-      <h2 className="flex items-center gap-1.5 font-display text-[17px] font-extrabold tracking-[-0.02em]">
+      <h2 className="title-rule flex items-center gap-1.5 font-display text-[17px] font-extrabold tracking-[-0.02em]">
         {title} <Flame className="text-breaking" />
       </h2>
       <ol className="mt-3">

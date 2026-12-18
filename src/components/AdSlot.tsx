@@ -66,7 +66,7 @@ export function AdSlot({ placement, className = '' }: { placement: string; class
         href={ad.clickUrl}
         target="_blank"
         rel="sponsored noopener"
-        className={`flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-[13px] font-semibold hover:border-orange ${className}`}
+        className={`flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-[13px] font-semibold text-ink hover:border-orange ${className}`}
       >
         <span className="shrink-0 rounded-full bg-sand px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-muted uppercase">Sponsored</span>
         <span className="min-w-0 flex-1 truncate">{ad.headline}</span>

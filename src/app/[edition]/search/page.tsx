@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 import { Search } from '@/components/icons'
+import { GridSkeleton } from '@/components/Skeletons'
 import { PageHeader, StoryGrid } from '@/components/StoryGrid'
 import { searchStories } from '@/lib/cms'
 
@@ -66,7 +67,7 @@ export default function SearchPage(props: PageProps<'/[edition]/search'>) {
           </button>
         </form>
       </PageHeader>
-      <Suspense fallback={<p className="py-10 text-muted">Searching…</p>}>
+      <Suspense fallback={<GridSkeleton />}>
         <Results {...props} />
       </Suspense>
     </div>

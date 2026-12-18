@@ -23,6 +23,11 @@ export const Flame = ({ size = 14, ...rest }: P) => (
     />
   </svg>
 )
+export const Zap = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+  </svg>
+)
 export const Search = (p: P) => (
   <svg {...base(p)}>
     <circle cx="11" cy="11" r="7" />

@@ -5,7 +5,7 @@ import { AdSlot } from '@/components/AdSlot'
 import { Flame } from '@/components/icons'
 import { EditionLinks } from '@/components/EditionSwitcher'
 import { DailyPypeCard } from '@/components/NewsletterCards'
-import { PageSkeleton } from '@/components/PageSkeleton'
+import { HomeSkeleton } from '@/components/Skeletons'
 import {
   BlockTitle,
   Byline,
@@ -35,7 +35,7 @@ type Block = { section: SectionRef; stories: StoryCard[] }
  */
 export default function HomePage({ params }: PageProps<'/[edition]'>) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<HomeSkeleton />}>
       <HomeContent params={params} />
     </Suspense>
   )
@@ -118,8 +118,8 @@ async function HomeContent({ params }: Pick<PageProps<'/[edition]'>, 'params'>) 
             <AdSlot placement="sidebar-mpu" />
             {mostRead.length > 0 && (
               <section className="rounded-md border border-line bg-white p-4">
-                <h2 className="font-serif text-[17px] font-bold">Most Read</h2>
-                <ol className="mt-1">
+                <h2 className="title-rule font-serif text-[19px] font-bold">Most Read</h2>
+                <ol className="mt-2.5">
                   {mostRead.map((s, i) => (
                     <RankedItem key={s.id} story={s} rank={i + 1} />
                   ))}

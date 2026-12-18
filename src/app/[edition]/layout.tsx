@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { LocalEditionPrompt } from '@/components/LocalEditionPrompt'
 import { MobileTabBar } from '@/components/MobileTabBar'
+import { NavigationProgress } from '@/components/NavigationProgress'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getEditions, getLiveEditions } from '@/lib/cms'
@@ -73,6 +74,7 @@ export default function EditionLayout({ children, params }: LayoutProps<'/[editi
   const edition = params.then((p) => p.edition)
   return (
     <>
+      <NavigationProgress />
       <Suspense>
         <EditionGuard edition={edition} />
       </Suspense>

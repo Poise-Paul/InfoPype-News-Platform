@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
-import { PageSkeleton } from '@/components/PageSkeleton'
+import { TagSkeleton } from '@/components/Skeletons'
 import { PageHeader, StoryGrid } from '@/components/StoryGrid'
 import { getTag, getTagStories } from '@/lib/cms'
 
@@ -40,7 +40,7 @@ async function TagPageContent(props: PageProps<'/[edition]/tag/[slug]'>) {
 /** The address-specific part streams in behind a placeholder, so the page frame shows instantly. */
 export default function TagPage(props: PageProps<'/[edition]/tag/[slug]'>) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<TagSkeleton />}>
       <TagPageContent {...props} />
     </Suspense>
   )

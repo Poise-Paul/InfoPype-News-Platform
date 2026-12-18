@@ -50,7 +50,16 @@ export type LexicalNode = {
   listType?: 'bullet' | 'number' | 'check'
   checked?: boolean
   url?: string
-  fields?: { url?: string; newTab?: boolean; linkType?: 'custom' | 'internal'; doc?: { value?: unknown } }
+  fields?: {
+    url?: string
+    newTab?: boolean
+    linkType?: 'custom' | 'internal'
+    doc?: { value?: unknown }
+    /** Editor blocks (type "block"): which block, plus its own fields. */
+    blockType?: string
+    quote?: string
+    attribution?: string | null
+  }
   value?: unknown
   relationTo?: string
   [key: string]: unknown
@@ -58,6 +67,8 @@ export type LexicalNode = {
 
 export type Story = StoryCard & {
   content: { root: LexicalNode } | null
+  /** ⚡ Quick gist points shown under the main photo; empty = no box. */
+  gist: string[]
   tags: TagRef[]
   metaTitle: string | null
   metaDescription: string | null

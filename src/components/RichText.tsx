@@ -5,7 +5,7 @@ import type { LexicalNode } from '@/lib/types'
 
 /**
  * Renders the story body as written in the admin's editor (Payload's Lexical JSON).
- * Covers paragraphs, headings, lists, quotes, links, images, dividers and text styling.
+ * Covers paragraphs, headings, lists, quotes, pull quotes, links, images, dividers and text styling.
  */
 
 const IS_BOLD = 1
@@ -73,6 +73,21 @@ function render(node: LexicalNode, key: number): ReactNode {
     }
     case 'quote':
       return <blockquote key={key}>{children(node)}</blockquote>
+    case 'block': {
+      // Editor blocks from the "+" menu. Pull quote: the quote, then "— who said it".
+      const f = node.fields
+      if (f?.blockType === 'pullQuote' && f.quote) {
+        return (
+          <figure key={key} className="pull-quote">
+            <blockquote>
+              <p>{f.quote}</p>
+            </blockquote>
+            {f.attribution && <figcaption>— {f.attribution}</figcaption>}
+          </figure>
+        )
+      }
+      return null
+    }
     case 'list':
       return node.listType === 'number' ? <ol key={key}>{children(node)}</ol> : <ul key={key}>{children(node)}</ul>
     case 'listitem':

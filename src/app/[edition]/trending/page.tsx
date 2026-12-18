@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
-import { PageSkeleton } from '@/components/PageSkeleton'
+import { GridSkeleton } from '@/components/Skeletons'
 import { PageHeader, StoryGrid } from '@/components/StoryGrid'
 import { getBreaking, getTrending } from '@/lib/cms'
 
@@ -32,7 +32,7 @@ export default function TrendingPage({ params }: PageProps<'/[edition]/trending'
       <PageHeader kicker="🔥 Right now" title="Hot & Trending">
         <p className="mt-3 max-w-md text-sm text-white/70">The stories everyone is reading, updated through the day.</p>
       </PageHeader>
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<GridSkeleton />}>
         <TrendingList params={params} />
       </Suspense>
     </div>

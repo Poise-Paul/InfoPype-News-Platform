@@ -95,6 +95,7 @@ function toStory(p: AnyDoc): Story {
   return {
     ...toCard(p),
     content: p.content ?? null,
+    gist: Array.isArray(p.gist) ? p.gist.map(String).filter(Boolean) : [],
     tags: Array.isArray(p.tags) ? (p.tags.map(refOf).filter(Boolean) as Story['tags']) : [],
     metaTitle: p.metaTitle ?? null,
     metaDescription: p.metaDescription ?? null,

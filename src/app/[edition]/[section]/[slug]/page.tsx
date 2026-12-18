@@ -4,8 +4,10 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { Suspense } from 'react'
 
 import { AdSlot } from '@/components/AdSlot'
-import { Verified } from '@/components/icons'
-import { PageSkeleton } from '@/components/PageSkeleton'
+import { Comments } from '@/components/Comments'
+import { ArrowRight, Verified, Zap } from '@/components/icons'
+import { StorySkeleton } from '@/components/Skeletons'
+import { Reactions } from '@/components/Reactions'
 import { plainText, RichText } from '@/components/RichText'
 import { ShareButton, ShareRail, ShareRow } from '@/components/ShareButtons'
 import { DisplayTitle, OverlayCard, Pill, TrendingCard } from '@/components/StoryCards'
@@ -195,6 +197,22 @@ async function StoryPageContent(props: PageProps<'/[edition]/[section]/[slug]'>)
             <ShareRow url={url} title={shareTitle} />
           </div>
 
+          {story.gist.length > 0 && (
+            <aside aria-labelledby="quick-gist" className="mt-6 rounded-2xl bg-lime px-5 py-5 sm:px-7 sm:py-6">
+              <h2 id="quick-gist" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-[-0.02em] sm:text-xl">
+                <Zap size={20} className="text-orange" /> Quick gist
+              </h2>
+              <ul className="mt-3 space-y-2.5">
+                {story.gist.map((point, i) => (
+                  <li key={i} className="flex gap-3 text-[15px] leading-snug sm:text-base">
+                    <ArrowRight size={18} className="mt-[3px] shrink-0" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+
           <div className="mt-7">
             <RichText
               content={story.content}
@@ -218,6 +236,9 @@ async function StoryPageContent(props: PageProps<'/[edition]/[section]/[slug]'>)
           )}
 
           <AdSlot placement="article-bottom" className="mt-10" />
+
+          <Reactions slug={story.slug} />
+          <Comments slug={story.slug} />
         </article>
 
         <aside className="space-y-6">
@@ -250,7 +271,7 @@ async function StoryPageContent(props: PageProps<'/[edition]/[section]/[slug]'>)
 /** The address-specific part streams in behind a placeholder, so the page frame shows instantly. */
 export default function StoryPage(props: PageProps<'/[edition]/[section]/[slug]'>) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<StorySkeleton />}>
       <StoryPageContent {...props} />
     </Suspense>
   )

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
 import { ArrowRight } from '@/components/icons'
-import { PageSkeleton } from '@/components/PageSkeleton'
+import { SectionSkeleton } from '@/components/Skeletons'
 import { StoryGrid } from '@/components/StoryGrid'
 import { getSection, getSectionStories, getSettings } from '@/lib/cms'
 import { formatCount } from '@/lib/format'
@@ -108,7 +108,7 @@ async function SectionPageContent(props: PageProps<'/[edition]/[section]'>) {
 /** The address-specific part streams in behind a placeholder, so the page frame shows instantly. */
 export default function SectionPage(props: PageProps<'/[edition]/[section]'>) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<SectionSkeleton />}>
       <SectionPageContent {...props} />
     </Suspense>
   )
