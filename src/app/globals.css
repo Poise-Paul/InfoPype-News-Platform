@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* InfoPype brand — same tokens as the admin: orange #F26A1B, ink #17120E, cream #FAF7F3 */
+@theme inline {
+  --color-orange: #f26a1b;
+  --color-orange-dark: #d9560c;
+  --color-orange-soft: #fdf0e6;
+  --color-ink: #17120e;
+  --color-ink-2: #241c16;
+  --color-cream: #faf7f3;
+  --color-sand: #f2ece5;
+  --color-line: #e9e3dc;
+  --color-muted: #8a7f75;
+  --color-body: #4a423b;
+  --color-breaking: #e23d1c;
+  --color-lime: #c9f06b;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-serif-face), Georgia, 'Times New Roman', serif;
+}
+
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Small uppercase section label */
+.kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Story body (rendered from the admin's rich text) */
+.story-body {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: #3a322b;
+}
+.story-body > * + * {
+  margin-top: 1.25em;
+}
+.story-body h2,
+.story-body h3,
+.story-body h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin-top: 1.6em;
+}
+.story-body h2 {
+  font-size: 1.6rem;
+}
+.story-body h3 {
+  font-size: 1.3rem;
+}
+.story-body a {
+  color: var(--color-orange-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.story-body ul,
+.story-body ol {
+  padding-left: 1.4em;
+}
+.story-body ul {
+  list-style: disc;
+}
+.story-body ol {
+  list-style: decimal;
+}
+.story-body li + li {
+  margin-top: 0.4em;
+}
+/* Pull quote: big orange quote mark + display type, as in the Figma story page */
+.story-body blockquote {
+  position: relative;
+  margin: 2em 0;
+  padding-left: 3.25rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.story-body blockquote::before {
+  content: '\201C';
+  position: absolute;
+  left: 0;
+  top: -0.2em;
+  font-size: 4.2rem;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--color-orange);
+}
+.story-body figure img {
+  width: 100%;
+  border-radius: 14px;
+}
+.story-body figcaption {
+  margin-top: 0.5em;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.story-body hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+.story-body code {
+  font-size: 0.9em;
+  background: var(--color-sand);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+/* Breaking ticker */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation: ticker 50s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

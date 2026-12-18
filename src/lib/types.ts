@@ -1,0 +1,96 @@
+/** Shapes returned by the InfoPype admin (Payload CMS). Only the fields the site uses. */
+
+export type MediaSizes = {
+  thumbnail?: string | null
+  card?: string | null
+  hero?: string | null
+}
+
+export type Media = {
+  url: string | null
+  alt?: string | null
+  caption?: string | null
+  credit?: string | null
+  width?: number | null
+  height?: number | null
+  sizes: MediaSizes
+}
+
+export type SectionRef = { id: number; name: string; slug: string }
+export type TagRef = { id: number; name: string; slug: string }
+/** A story's home country edition. */
+export type EditionRef = { code: string; name: string; flag: string | null }
+export type AuthorRef = { id: number; name: string; jobTitle?: string | null; avatar?: string | null }
+
+/** A story as shown on cards and lists. */
+export type StoryCard = {
+  id: number
+  title: string
+  subtitle: string | null
+  excerpt: string | null
+  slug: string
+  publishedAt: string | null
+  views: number
+  category: SectionRef | null
+  sections: SectionRef[]
+  author: AuthorRef | null
+  featuredImage: Media | null
+  pinned: { breaking: boolean; trending: boolean; top: boolean }
+  edition: EditionRef | null
+}
+
+/** Lexical rich-text JSON as stored by Payload. */
+export type LexicalNode = {
+  type: string
+  version?: number
+  children?: LexicalNode[]
+  text?: string
+  format?: number | string
+  tag?: string
+  listType?: 'bullet' | 'number' | 'check'
+  checked?: boolean
+  url?: string
+  fields?: { url?: string; newTab?: boolean; linkType?: 'custom' | 'internal'; doc?: { value?: unknown } }
+  value?: unknown
+  relationTo?: string
+  [key: string]: unknown
+}
+
+export type Story = StoryCard & {
+  content: { root: LexicalNode } | null
+  tags: TagRef[]
+  metaTitle: string | null
+  metaDescription: string | null
+  socialCaption: string | null
+  updatedAt: string
+  /** Every live country edition the story runs in, home first ("ng", "gh", …). */
+  editions: string[]
+}
+
+/** A country edition as set up in the admin (Admin › Countries). */
+export type Edition = EditionRef & {
+  domain: string | null
+  active: boolean
+  language: string
+  timeZone: string
+  tagline: string | null
+}
+
+export type Navigation = { main: SectionRef[]; more: SectionRef[] }
+
+export type Section = SectionRef & { description: string | null }
+
+export type SiteSettings = {
+  siteName: string
+  tagline: string | null
+  contactEmail: string | null
+  breakingTickerText: string | null
+  social: Partial<Record<'facebook' | 'x' | 'instagram' | 'linkedin' | 'tiktok' | 'medium', string>>
+}
+
+export type Paged<T> = {
+  docs: T[]
+  page: number
+  totalPages: number
+  totalDocs: number
+}
