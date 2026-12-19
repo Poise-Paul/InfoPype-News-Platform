@@ -97,6 +97,8 @@ export type SiteSettings = {
   contactEmail: string | null
   breakingTickerText: string | null
   social: Partial<Record<'facebook' | 'x' | 'instagram' | 'linkedin' | 'tiktok' | 'medium', string>>
+  /** Live scores box (admin → Site settings → Live scores). leagues are API-Football league IDs, most important first. */
+  liveScores: { enabled: boolean; leagues: number[]; max: number; refreshSeconds: number }
 }
 
 export type Paged<T> = {

@@ -15,10 +15,11 @@ type Ad = {
 const SIZES: Record<string, string> = {
   'home-leaderboard': 'max-w-[728px] min-h-[90px]',
   'mobile-banner': 'max-w-[320px] min-h-[100px]',
-  'home-under-lead': 'max-w-[728px] min-h-[90px]',
+  'home-under-lead': 'max-w-[560px] min-h-[150px]',
   'mobile-in-feed': 'max-w-[300px] min-h-[250px]',
-  'home-mid': 'max-w-[728px] min-h-[90px]',
+  'home-mid': 'max-w-[970px] min-h-[90px]',
   'sidebar-mpu': 'max-w-[300px] min-h-[250px]',
+  'home-lower-mpu': 'max-w-[300px] min-h-[250px]',
   'sidebar-half-page': 'max-w-[300px] min-h-[600px]',
   'article-inline': 'max-w-[320px] min-h-[100px]',
   'article-bottom': 'max-w-[728px] min-h-[250px]',

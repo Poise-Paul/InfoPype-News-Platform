@@ -223,6 +223,36 @@ const ads = {
     },
   },
 
+  'jollof-rush-560x150': {
+    w: 560, h: 150, D: 7000, step: 100,
+    frame: (t) => {
+      let s = `<rect width="560" height="150" fill="#0F4D32"/><circle cx="540" cy="-20" r="90" fill="#0B3F28"/><circle cx="20" cy="160" r="70" fill="#0B3F28"/>`
+      s += plate(76, 80, 46, t)
+      s += `<text x="148" y="40" font-family="Avenir Next" font-weight="800" font-size="16" letter-spacing="2" xml:space="preserve"><tspan fill="#FFF4E0">JOLLOF </tspan><tspan fill="#FFB703">RUSH</tspan></text>`
+      s += scene(t, 0, 2400, T(148, 80, 'Smoky party jollof at your door', { s: 22, c: '#FFF4E0' }) + T(148, 106, 'in 30 minutes, hot and fresh', { s: 15, c: '#FFB703', w: 600 }))
+      s += scene(t, 2400, 4800, T(148, 80, 'Jollof, chicken & fried plantain', { s: 22, c: '#FFF4E0' }) + T(148, 106, `Party pack from ${tspan('₦3,500', '#FFB703', 700)}`, { s: 15, c: '#CFE3D7', w: 500, raw: true }))
+      s += scene(t, 4800, 7000, T(148, 80, 'Lagos · Abuja · Ibadan', { s: 22, c: '#FFF4E0' }) + T(148, 106, 'Open till midnight, every day', { s: 15, c: '#FFB703', w: 600 }))
+      s += pulse(t, 476, 119, button(408, 102, 136, 34, 'Order now →', '#FFB703', '#0F4D32', 14))
+      return s
+    },
+  },
+
+  'eko-lights-970x90': {
+    w: 970, h: 90, D: 7500, step: 100,
+    frame: (t, D) => {
+      let s = `<rect width="970" height="90" fill="#1B0A35"/>`
+      s += lights(t, D, 970, 2, 6, 34)
+      s += T(24, 54, 'EKO LIGHTS', { s: 26, w: 800, c: '#FFC94A', ls: 1 }) + T(26, 72, 'FESTIVAL · LAGOS', { s: 10, ls: 4, o: 0.8 })
+      s += burst(t, 2700, 222, 50, 20, '#4FD1FF') + burst(t, 3500, 222, 50, 16, '#FF4FA3') + burst(t, 6100, 790, 48, 18, '#FFC94A')
+      s += scene(t, 0, 2500, T(260, 52, '27–28 December', { s: 24 }) + T(260, 72, 'Two nights. One city.', { s: 14, c: '#FF4FA3', w: 600 }))
+      s += scene(t, 2500, 5000, T(260, 52, '20+ artists · food village', { s: 21 }) + T(260, 72, 'Fireworks at midnight', { s: 14, c: '#4FD1FF', w: 600 }))
+      s += scene(t, 5000, 7500, T(260, 52, `Tickets from ${tspan('₦15,000', '#FFC94A')}`, { s: 22, raw: true }) + T(260, 72, 'Early bird ends soon', { s: 14, c: '#FF4FA3', w: 600 }))
+      s += `<rect x="608" y="32" width="168" height="34" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".35"/>` + T(692, 54, 'Eko Atlantic City', { s: 13, w: 600, a: 'middle', o: 0.9 })
+      s += pulse(t, 884, 50, button(822, 32, 124, 36, 'Get tickets', '#FF4FA3', '#fff', 14))
+      return s
+    },
+  },
+
   'jollof-rush-300x250': {
     w: 300, h: 250, D: 7500, step: 100,
     frame: (t) => {
