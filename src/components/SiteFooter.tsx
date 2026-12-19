@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 
-import { getEditions, getNavigation, getSettings } from '@/lib/cms'
+import { getEditions, getNavigation, getPageLinks, getSettings } from '@/lib/cms'
 import { HUB } from '@/lib/editions'
 
 import { EditionLinks } from './EditionSwitcher'
@@ -60,18 +60,32 @@ async function EditionName({ edition }: { edition: Promise<string> }) {
 }
 
 export async function SiteFooter({ edition }: { edition: Promise<string> }) {
-  const [nav, settings] = await Promise.all([getNavigation().catch(() => ({ main: [], more: [] })), getSettings()])
+  const [nav, settings, pages] = await Promise.all([
+    getNavigation().catch(() => ({ main: [], more: [] })),
+    getSettings(),
+    getPageLinks().catch(() => []),
+  ])
   const all = [...nav.main, ...nav.more].map((s) => ({ label: s.name, href: `/${s.slug}` }))
   const sections = [{ label: 'Hot & Trending', href: '/trending' }, ...all.slice(0, 4)]
   const more = all.slice(4)
   const mail = settings.contactEmail ? `mailto:${settings.contactEmail}` : null
-  const company = mail
-    ? [
-        { label: 'Advertise', href: `${mail}?subject=Advertising` },
-        { label: 'Send a gist', href: `${mail}?subject=I%20have%20a%20gist` },
-        { label: 'Contact', href: mail },
-      ]
-    : []
+  // Published pages from the admin (Content → Pages), in the column and order chosen there.
+  const pageLinks = (col: 'infopype' | 'legal') =>
+    pages.filter((p) => p.footer === col).map((p) => ({ label: p.title, href: `/info/${p.slug}` }))
+  const [firstPage, ...morePages] = pageLinks('infopype')
+  // Figma order: About us · Advertise · Careers · Send a gist · Contact
+  const company = [
+    ...(firstPage ? [firstPage] : []),
+    ...(mail ? [{ label: 'Advertise', href: `${mail}?subject=Advertising` }] : []),
+    ...morePages,
+    ...(mail
+      ? [
+          { label: 'Send a gist', href: `${mail}?subject=I%20have%20a%20gist` },
+          { label: 'Contact', href: mail },
+        ]
+      : []),
+  ]
+  const legal = pageLinks('legal')
 
   return (
     <footer id="newsletter" className="mt-16 overflow-hidden bg-ink text-white">
@@ -93,6 +107,7 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
             <Column title="Sections" links={sections} />
             <Column title="More" links={more} />
             <Column title="InfoPype" links={company} />
+            <Column title="Legal" links={legal} />
           </div>
         </div>
 

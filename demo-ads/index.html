@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>InfoPype · Homepage advertising: sample ads</title>
+<meta name="claude:search" content="A preview of the advertising spaces on a news website homepage, with sample animated banner ads and interactive JavaScript ads shown in place on a mock of the page. Viewers switch between GIF and JavaScript ads, try the interactive ones, and copy the ad code. Also called an ad spec sheet or media kit preview." />
+<style>
+  :root { color-scheme: light; --orange:#F26A1B; --ink:#17120E; --cream:#FAF7F3; --sand:#F2ECE5; --line:#E9E3DC; --muted:#8A7F75; --body:#4A423B; --serif: Georgia, 'Times New Roman', serif; --sans: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  .intro { padding: 44px 0 26px; border-bottom: 1px solid var(--line); background: #fff; }
+  .logo { font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .logo span { color: var(--orange); }
+  .kicker { margin: 22px 0 6px; color: var(--orange); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { margin: 0; font-family: var(--serif); font-size: clamp(28px, 4vw, 42px); line-height: 1.12; }
+  .lede { max-width: 720px; margin: 12px 0 0; color: var(--body); font-size: 16.5px; line-height: 1.6; }
+  .switch { display: inline-flex; gap: 4px; margin-top: 22px; padding: 4px; border-radius: 99px; background: var(--sand); }
+  .switch button { border: 0; border-radius: 99px; padding: 10px 18px; background: transparent; color: var(--body); font: 600 14px var(--sans); cursor: pointer; }
+  .switch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  .labels { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; color: var(--body); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .labels input { accent-color: var(--orange); width: 16px; height: 16px; }
+  .hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .note { display: inline-block; margin-top: 14px; padding: 6px 10px; border-radius: 6px; background: #FFF4E8; color: #9A4A12; font-size: 12.5px; }
+
+  /* ---- mock site chrome ---- */
+  .mock { margin: 34px auto 0; max-width: 1280px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--cream); box-shadow: 0 20px 60px -30px rgba(23,18,14,.35); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #EFE9E2; border-bottom: 1px solid var(--line); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #D9CFC4; }
+  .bar span { margin-left: 10px; padding: 5px 12px; border-radius: 6px; background: #fff; color: var(--muted); font-size: 12px; }
+  .site-head { background: #fff; border-bottom: 1px solid var(--line); }
+  .site-head .top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .site-head .search { flex: 1; max-width: 420px; margin: 0 24px; height: 38px; border-radius: 6px; background: var(--sand); }
+  .site-head .sub { padding: 9px 16px; border-radius: 6px; background: var(--orange); color: #fff; font-size: 13px; font-weight: 700; }
+  .menu { display: flex; gap: 30px; overflow: hidden; padding: 12px 0 13px; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+  .menu b { color: var(--orange); font-weight: 600; box-shadow: 0 13px 0 -10px var(--orange); }
+  .page { padding: 24px 0 60px; }
+
+  /* ---- ad slots ---- */
+  .slot { position: relative; margin: 26px auto 0; width: 100%; max-width: var(--w); }
+  .slot__label { position: absolute; z-index: 3; top: -12px; left: -10px; margin: 0; padding: 3px 10px 3px 4px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px -4px rgba(0,0,0,.4); }
+  .num { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border-radius: 50%; background: var(--orange); font-size: 10.5px; font-weight: 800; }
+  .slot__ad { outline: 2px dashed rgba(242,106,27,.55); outline-offset: 6px; border-radius: 6px; }
+  .adv { margin: 0 0 4px; text-align: center; color: var(--muted); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+  .slot__body img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .hide-labels .slot__label { display: none; } .hide-labels .slot__ad { outline: 0; }
+  .slot--mobile { display: none; }
+
+  /* ---- mock content ---- */
+  .grid3 { display: grid; gap: 32px; margin-top: 34px; grid-template-columns: 270px minmax(0,1fr) 270px; }
+  .title { position: relative; margin: 0 0 16px; padding-bottom: 10px; font-family: var(--serif); font-size: 24px; font-weight: 700; }
+  .title::after { content: ''; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 2px; background: var(--orange); }
+  .cat { margin: 0 0 5px; color: var(--orange); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .item { padding: 0 0 15px; margin-bottom: 15px; border-bottom: 1px solid var(--line); }
+  .item h3 { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.32; font-weight: 600; }
+  .meta { margin: 7px 0 0; color: var(--muted); font-size: 12.5px; }
+  .photo { border-radius: 8px; background: linear-gradient(170deg, #F7B267 0%, #E86A33 38%, #5B2A3A 72%, #1E1A2E 100%); position: relative; overflow: hidden; }
+  .photo::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: repeating-linear-gradient(90deg, #1E1A2E 0 18px, #2A2338 18px 30px, #1E1A2E 30px 44px, #3A2E3E 44px 52px); clip-path: polygon(0 40%, 6% 40%, 6% 10%, 12% 10%, 12% 50%, 20% 50%, 20% 0, 26% 0, 26% 30%, 34% 30%, 34% 15%, 40% 15%, 40% 45%, 50% 45%, 50% 5%, 56% 5%, 56% 35%, 66% 35%, 66% 20%, 72% 20%, 72% 50%, 82% 50%, 82% 12%, 88% 12%, 88% 40%, 100% 40%, 100% 100%, 0 100%); }
+  .photo.dusk { background: linear-gradient(170deg, #8FB8DE, #4A5D8F 55%, #1F2440); } .photo.gold { background: linear-gradient(170deg, #FFE08A, #E0A526 50%, #6B3E12); } .photo.sea { background: linear-gradient(170deg, #9FE2E8, #2C8C99 55%, #12404A); }
+  .lead .photo { aspect-ratio: 17 / 10; }
+  .lead h2 { margin: 6px 0 0; font-family: var(--serif); font-size: clamp(26px, 3vw, 40px); line-height: 1.12; }
+  .lead p.sum { margin: 14px 0 0; color: var(--body); font-size: 17px; line-height: 1.6; }
+  .card { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 18px; }
+  .rank { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: 16px; line-height: 1.35; }
+  .rank:last-child { border: 0; }
+  .rank b { color: var(--orange); font-size: 26px; line-height: 1; }
+  .daily { border-top: 3px solid var(--orange); background: #FFF4EB; }
+  .daily h3 { margin: 6px 0; font-family: var(--serif); font-size: 21px; }
+  .daily p { margin: 0; color: var(--body); font-size: 14px; line-height: 1.55; }
+  .daily .in { margin-top: 12px; height: 40px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .daily .btn { margin-top: 10px; padding: 11px; border-radius: 6px; background: var(--orange); color: #fff; text-align: center; font-size: 14px; font-weight: 700; }
+  .side > * + * { margin-top: 24px; }
+  .side .slot { margin-top: 0; }
+  .side .slot + * { margin-top: 30px; }
+  .row4 { display: grid; gap: 24px; grid-template-columns: repeat(4, 1fr); }
+  .row4 .photo { aspect-ratio: 16 / 10; margin-bottom: 10px; }
+  .row4 h3 { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.3; }
+  .feat { display: grid; gap: 40px; margin-top: 56px; grid-template-columns: minmax(0,1fr) 300px; }
+  .feat-inner { display: grid; gap: 24px; grid-template-columns: 1.15fr 1fr; }
+  .feat-inner .photo { aspect-ratio: 16 / 8; margin-bottom: 10px; }
+  .small { display: flex; gap: 12px; margin-bottom: 16px; }
+  .small .photo { flex: none; width: 88px; aspect-ratio: 1.4; margin: 0; }
+  .small h4 { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.3; }
+  .unv { display: inline-block; padding: 2px 7px; border-radius: 4px; background: #FFF1C2; color: #8A5A00; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; }
+
+  /* ---- phone ---- */
+  .phones { display: grid; gap: 40px; align-items: start; margin-top: 70px; grid-template-columns: 1fr 390px; }
+  .phone { width: 390px; border: 10px solid #17120E; border-radius: 44px; overflow: hidden; background: var(--cream); box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+  .phone .site-head .top { padding: 14px 16px; } .phone .menu { gap: 20px; padding: 10px 16px; font-size: 13px; }
+  .phone .inner { padding: 6px 16px 24px; }
+  .phone .slot--mobile { display: block; }
+  .phone .lead h2 { font-size: 24px; } .phone .lead p.sum { font-size: 15px; }
+
+  /* ---- formats list ---- */
+  .formats { margin-top: 80px; }
+  .formats h2, .phones h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 6px; }
+  .formats > p, .phones p.lede { margin-top: 0; }
+  .fmt { display: grid; gap: 28px; align-items: start; margin-top: 22px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; grid-template-columns: 300px minmax(0,1fr); }
+  .fmt h3 { margin: 0; font-size: 18px; } .fmt .size { margin: 4px 0 10px; color: var(--orange); font-weight: 700; font-size: 14px; }
+  .fmt p { margin: 0 0 10px; color: var(--body); font-size: 14.5px; line-height: 1.55; }
+  .fmt .accepts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .fmt .accepts span { padding: 4px 9px; border-radius: 99px; background: var(--sand); font-size: 12px; font-weight: 600; }
+  .fmt .demo { display: grid; gap: 18px; }
+  .fmt .demo figure { margin: 0; }
+  .fmt .demo figcaption { margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .fmt .demo img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+  .js-live { max-width: var(--w); }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--orange); font-size: 13.5px; font-weight: 600; }
+  pre { max-height: 260px; overflow: auto; margin: 10px 0 0; padding: 14px; border-radius: 8px; background: #17120E; color: #F1E9E1; font-size: 11.5px; line-height: 1.5; }
+  .copy { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; background: #fff; font: 600 12.5px var(--sans); cursor: pointer; }
+  .textads { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+  .textad { display: block; max-width: 728px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 16px; text-decoration: none; }
+  .textad b { display: block; font-size: 15.5px; } .textad span { display: block; margin-top: 4px; color: var(--body); font-size: 14px; line-height: 1.5; }
+  .sponsored { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 12px 16px; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .sponsored em { flex: none; padding: 2px 8px; border-radius: 99px; background: var(--sand); color: var(--muted); font-size: 9px; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .sponsored u { flex: 1; text-decoration: none; } .sponsored i { color: var(--orange); font-style: normal; }
+  .steps { margin-top: 70px; padding: 26px; border-radius: 12px; background: var(--ink); color: #F1E9E1; }
+  .steps h2 { margin: 0 0 12px; font-family: var(--serif); font-size: 26px; color: #fff; }
+  .steps ol { margin: 0; padding-left: 20px; line-height: 1.8; font-size: 15px; }
+  .steps b { color: #fff; }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 1100px) { .grid3 { grid-template-columns: minmax(0,1fr) 270px; } .grid3 > .trend { grid-column: 1 / -1; order: 3; } .feat { grid-template-columns: 1fr; } .feat .side { max-width: 300px; } }
+  @media (max-width: 820px) { .grid3, .phones, .fmt, .textads { grid-template-columns: 1fr; } .row4 { grid-template-columns: 1fr 1fr; } .feat-inner { grid-template-columns: 1fr; } .site-head .search { display: none; } .phone { width: 100%; max-width: 390px; } }
+</style>
+</head>
+<body>
+<section class="intro">
+  <div class="wrap">
+    <div class="logo">Info<span>Pype</span></div>
+    <p class="kicker">Advertising on InfoPype</p>
+    <h1>How ads and promotions look on the homepage</h1>
+    <p class="lede">Six ad spaces on the homepage, shown below with sample ads in place. Every space takes an animated GIF or image banner. Spaces 1, 3 and 5 also show a JavaScript (HTML5) ad that readers can interact with.</p>
+    <div class="switch" role="group" aria-label="Ad style">
+      <button type="button" data-mode="gif" aria-pressed="true">Animated GIF ads</button>
+      <button type="button" data-mode="js" aria-pressed="false">JavaScript ads (1, 3, 5)</button>
+    </div>
+    <label class="labels"><input type="checkbox" data-labels checked /> Show space numbers</label>
+    <p class="hint">Switch to JavaScript ads and try them: pick an area on the Lumo banner, watch the festival countdown, swipe the gadget deals.</p>
+    <p class="note">Lumo Fibre, Jollof Rush, Eko Lights Festival and Gidi Gadgets are made-up brands for illustration. Links go to example.com.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="mock" id="mock">
+    <div class="bar"><i></i><i></i><i></i><span>infopype.ng</span></div>
+    <header class="site-head">
+      <div class="wrap top"><div class="logo">Info<span>Pype</span></div><div class="search"></div><div class="sub">Subscribe</div></div>
+      <div class="wrap"><nav class="menu"><b>🔥 Hot &amp; Trending</b><span>News &amp; Politics</span><span>Business &amp; Investment</span><span>Sports</span><span>Technology</span><span>Events</span><span>Music &amp; Entertainment</span><span>More Categories ⌄</span></nav></div>
+    </header>
+    <main class="wrap page">
+      <div class="slot " data-n="1" data-gif="gif/lumo-fibre-728x90.gif" data-js="lumo" style="--w:728px">
+    <p class="slot__label"><span class="num">1</span> Homepage leaderboard · 728 × 90</p>
+    <div class="slot__ad"><p class="adv">Advertisement</p><div class="slot__body"></div></div></div>
+      <section class="grid3">
+        <div class="trend">
+          <h2 class="title">Trending News 🔥</h2>
+          <article class="item"><p class="cat">Hot & Trending</p><h3>Davido, Wizkid fans clash online after surprise joint studio photo surfaces</h3><p class="meta">Tobi Adeyemi · 5 mins ago</p></article><article class="item"><p class="cat">News & Politics</p><h3>INEC explains removal of 2.4m names from voters’ register ahead of 2027</h3><p class="meta">Femi Bakare · 1 hour ago</p></article><article class="item"><p class="cat">Street Gists</p><h3>Lagos commuters stranded as BRT drivers down tools over unpaid allowances</h3><p class="meta">Adaeze Okafor · 2 hours ago</p></article><article class="item"><p class="cat">Business & Investment</p><h3>Christmas: Families struggle as 50kg bag of rice hits ₦115,000</h3><p class="meta">Femi Bakare · 2 hours ago</p></article><article class="item"><p class="cat">Sports</p><h3>Super Eagles name 25-man squad for AFCON 2027 qualifiers in Uyo</h3><p class="meta">Kunle Ojo · 3 hours ago</p></article><article class="item"><p class="cat">Technology</p><h3>Lagos fintechs roll out instant naira-to-cedi transfers across West Africa</h3><p class="meta">Nneka Eze · 4 hours ago</p></article>
+        </div>
+        <div class="lead">
+          <h2 class="title">Top Stories</h2>
+          <div class="photo"></div>
+          <p class="cat" style="margin-top:16px">News &amp; Politics</p>
+          <h2>Lagos unveils ₦1.2trn plan to end Third Mainland Bridge gridlock by 2028</h2>
+          <p class="sum">The state government says a new rail spur, two ferry terminals and smart traffic lights will cut commute times by up to 40 percent for over two million daily road users.</p>
+          <p class="meta">Ayo Ogunleye · 1 hour ago · 4 min read</p>
+          <div class="slot " data-n="2" data-gif="gif/jollof-rush-728x90.gif" style="--w:728px">
+    <p class="slot__label"><span class="num">2</span> Under the lead story · 728 × 90</p>
+    <div class="slot__ad"><p class="adv">Advertisement</p><div class="slot__body"></div></div></div>
+        </div>
+        <aside class="side">
+          <div class="slot " data-n="3" data-gif="gif/eko-lights-300x250.gif" data-js="eko" style="--w:300px">
+    <p class="slot__label"><span class="num">3</span> Sidebar box (MPU) · 300 × 250</p>
+    <div class="slot__ad"><p class="adv">Advertisement</p><div class="slot__body"></div></div></div>
+          <section class="card"><h2 class="title" style="font-size:21px">Most Read</h2>
+            <div class="rank"><b>1</b><span>Wedding guest outfits: 12 aso-ebi trends for this December</span></div><div class="rank"><b>2</b><span>Why Lagos landlords now demand two-year rent upfront</span></div><div class="rank"><b>3</b><span>Super Falcons coach speaks on WAFCON snub</span></div><div class="rank"><b>4</b><span>BBNaija star launches ₦500m skincare brand</span></div>
+          </section>
+          <section class="card daily"><p class="cat">The Daily Pype</p><h3>Start your day informed.</h3><p>Nigeria’s biggest stories and gists in your inbox by 7am.</p><div class="in"></div><div class="btn">Subscribe — it’s free</div></section>
+        </aside>
+      </section>
+
+      <section style="margin-top:56px">
+        <h2 class="title">Breaking Stories</h2>
+        <div class="row4"><article><div class="photo sunset"></div><p class="cat">Music & Entertainment</p><h3>Afrobeats headliner adds third Lagos date as December shows sell out</h3><p class="meta">2 hours ago</p></article><article><div class="photo dusk"></div><p class="cat">Movies</p><h3>Nollywood’s festive slate drew the biggest crowds since 2019</h3><p class="meta">2 hours ago</p></article><article><div class="photo gold"></div><p class="cat">Events</p><h3>Inside the Owambe of the year: aso-ebi, live band and a surprise guest</h3><p class="meta">2 hours ago</p></article><article><div class="photo sea"></div><p class="cat">Lifestyle</p><h3>From beach raves to comedy specials: your weekend planner</h3><p class="meta">2 hours ago</p></article></div>
+      </section>
+
+      <div class="slot " data-n="4" data-gif="gif/eko-lights-728x90.gif" style="--w:728px">
+    <p class="slot__label"><span class="num">4</span> Mid-page banner · 728 × 90</p>
+    <div class="slot__ad"><p class="adv">Advertisement</p><div class="slot__body"></div></div></div>
+
+      <div class="feat">
+        <div>
+          <section>
+            <h2 class="title">Technology</h2>
+            <div class="feat-inner">
+              <article><div class="photo"></div><p class="cat">Technology</p><h3 style="margin:0;font-family:var(--serif);font-size:19px">Lagos tech startups raise $210m in Q4 despite global funding winter</h3><p class="meta">Nneka Eze · 2 hours ago</p></article>
+              <div><div class="small"><div class="photo gold"></div><div><p class="cat">Technology</p><h4>Starlink cuts Nigerian subscription price for second time</h4></div></div><div class="small"><div class="photo dusk"></div><div><p class="cat">Technology</p><h4>NCC approves 5G rollout in 12 more cities</h4></div></div><div class="small"><div class="photo sea"></div><div><p class="cat">Technology</p><h4>Why Gen Z is quitting Instagram for TikTok shops</h4></div></div></div>
+            </div>
+          </section>
+          <section style="margin-top:50px">
+            <h2 class="title">Business &amp; Investment</h2>
+            <div class="feat-inner">
+              <article><div class="photo dusk"></div><p class="cat">Business &amp; Investment</p><h3 style="margin:0;font-family:var(--serif);font-size:19px">Dangote refinery cuts petrol gantry price for third time this month</h3><p class="meta">Femi Bakare · 2 hours ago</p></article>
+              <div><div class="small"><div class="photo sea"></div><div><p class="cat">Business</p><h4>NGX All-Share index closes at new record high</h4></div></div><div class="small"><div class="photo gold"></div><div><p class="cat">Business</p><h4>Naira gains at official window as CBN clears FX backlog</h4></div></div><div class="small"><div class="photo "></div><div><p class="cat">Business</p><h4>Abuja property market heats up before 2027</h4></div></div></div>
+            </div>
+          </section>
+        </div>
+        <aside class="side">
+          <section><h2 class="title">Un-Confirmed</h2>
+            <article class="item"><span class="unv">⚠ UNVERIFIED</span><h3 style="font-size:15.5px;margin-top:6px">Is a top Afrobeats duo secretly planning a joint album? Fans think so</h3></article><article class="item"><span class="unv">⚠ UNVERIFIED</span><h3 style="font-size:15.5px;margin-top:6px">Rumour: Lagos may ban danfo buses on Third Mainland from 2027</h3></article><article class="item"><span class="unv">⚠ UNVERIFIED</span><h3 style="font-size:15.5px;margin-top:6px">Did a Nollywood couple quietly split? Their latest posts say a lot</h3></article>
+          </section>
+          <div class="slot " data-n="5" data-gif="gif/gidi-gadgets-300x600.gif" data-js="gidi" style="--w:300px">
+    <p class="slot__label"><span class="num">5</span> Sidebar half page · 300 × 600</p>
+    <div class="slot__ad"><p class="adv">Advertisement</p><div class="slot__body"></div></div></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <section class="phones">
+    <div>
+      <h2>On phones</h2>
+      <p class="lede">Phones get their own 320 × 100 banner under the menu (space 6). The other spaces stack in the page and shrink to fit the screen.</p>
+    </div>
+    <div class="phone">
+      <header class="site-head"><div class="top"><div class="logo" style="font-size:22px">Info<span>Pype</span></div><div class="sub">Subscribe</div></div><nav class="menu"><b>🔥 Hot &amp; Trending</b><span>News</span><span>Business</span><span>Sports</span></nav></header>
+      <div class="inner">
+        <div class="slot slot--mobile" data-n="6" data-gif="gif/jollof-rush-320x100.gif" style="--w:320px">
+    <p class="slot__label"><span class="num">6</span> Mobile banner · 320 × 100</p>
+    <div class="slot__ad"><p class="adv">Advertisement</p><div class="slot__body"></div></div></div>
+        <div class="lead" style="margin-top:26px"><div class="photo"></div><p class="cat" style="margin-top:14px">News &amp; Politics</p><h2>Lagos unveils ₦1.2trn plan to end Third Mainland Bridge gridlock by 2028</h2><p class="sum">The state government says a new rail spur, two ferry terminals and smart traffic lights will cut commute times…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="formats">
+    <h2>The ad spaces</h2>
+    <p class="lede">What each space is, where it shows, and the sample ad made for it.</p>
+    <article class="fmt">
+      <div>
+        <h3><span class="num" style="color:#fff">1</span> Homepage leaderboard</h3>
+        <p class="size">728 × 90 pixels</p>
+        <p>Top of the homepage, under the menu. The first thing every reader sees.</p>
+        <div class="accepts"><span>Image</span><span>Animated GIF</span><span>JavaScript / HTML</span><span>Text ad</span></div>
+      </div>
+      <div class="demo">
+        <figure><figcaption>Animated GIF</figcaption><img src="gif/lumo-fibre-728x90.gif" alt="Sample Homepage leaderboard ad" width="728" /></figure>
+        <figure><figcaption>JavaScript ad (try it)</figcaption><div class="js-live" style="--w:728px" data-js-live="lumo"></div>
+          <details><summary>Show the ad code</summary><pre>&lt;!-- SAMPLE AD (made-up brand) · Leaderboard 728×90 · Readers pick their area and see if the service is there.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". --&gt;
+&lt;div class="ipx-lumo"&gt;&lt;div class="ipx-lumo__in"&gt;
+  &lt;div class="ipx-lumo__brand" aria-hidden="true"&gt;
+    &lt;svg viewBox="0 0 44 44"&gt;&lt;circle cx="22" cy="22" r="22" fill="#c6f432"/&gt;&lt;path d="M10 22a12 12 0 0 1 24 0M15 22a7 7 0 0 1 14 0" stroke="#0b1736" stroke-width="3.2" fill="none" stroke-linecap="round"/&gt;&lt;circle cx="22" cy="23" r="2.6" fill="#0b1736"/&gt;&lt;/svg&gt;
+    &lt;span&gt;&lt;b&gt;lumo&lt;/b&gt;&lt;i&gt;FIBRE&lt;/i&gt;&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="ipx-lumo__speed" aria-label="100 megabits per second, unlimited"&gt;&lt;b data-speed&gt;0&lt;/b&gt;&lt;i&gt;Mbps&lt;/i&gt;&lt;/div&gt;
+  &lt;div class="ipx-lumo__msg" aria-live="polite"&gt;
+    &lt;strong&gt;Fibre from &lt;em&gt;₦18,500&lt;/em&gt;/month&lt;/strong&gt;
+    &lt;span&gt;Unlimited. Is Lumo on your street?&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="ipx-lumo__act"&gt;
+    &lt;select aria-label="Pick your area"&gt;
+      &lt;option value=""&gt;Your area&lt;/option&gt;
+      &lt;optgroup label="Lagos"&gt;&lt;option&gt;Lekki&lt;/option&gt;&lt;option&gt;Ikoyi&lt;/option&gt;&lt;option&gt;Victoria Island&lt;/option&gt;&lt;option&gt;Ajah&lt;/option&gt;&lt;option&gt;Yaba&lt;/option&gt;&lt;option&gt;Surulere&lt;/option&gt;&lt;option&gt;Ikeja&lt;/option&gt;&lt;option&gt;Ikorodu&lt;/option&gt;&lt;/optgroup&gt;
+      &lt;optgroup label="Abuja"&gt;&lt;option&gt;Wuse&lt;/option&gt;&lt;option&gt;Maitama&lt;/option&gt;&lt;option&gt;Gwarinpa&lt;/option&gt;&lt;option&gt;Kubwa&lt;/option&gt;&lt;/optgroup&gt;
+      &lt;optgroup label="Port Harcourt"&gt;&lt;option&gt;GRA&lt;/option&gt;&lt;option&gt;Rumuola&lt;/option&gt;&lt;/optgroup&gt;
+    &lt;/select&gt;
+    &lt;a href="https://example.com/lumo-fibre" target="_blank" rel="sponsored noopener"&gt;Check →&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;
+&lt;style&gt;
+  .ipx-lumo { container-type: inline-size; position: relative; width: 100%; max-width: 728px; margin: 0 auto; overflow: hidden; border-radius: 6px; background: #0b1736; color: #fff; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; }
+  .ipx-lumo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(198,244,50,.09) 50%, transparent 60%) 0 0 / 250% 100%; animation: ipx-lumo-sweep 4s linear infinite; pointer-events: none; }
+  .ipx-lumo * { box-sizing: border-box; }
+  .ipx-lumo__in { position: relative; display: flex; align-items: center; gap: 14px; min-height: 90px; padding: 10px 14px; }
+  .ipx-lumo__brand { display: flex; align-items: center; gap: 9px; flex: none; }
+  .ipx-lumo__brand svg { width: 40px; height: 40px; }
+  .ipx-lumo__brand b { display: block; font-size: 24px; font-weight: 800; line-height: 1; }
+  .ipx-lumo__brand i { display: block; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .3em; color: #c6f432; }
+  .ipx-lumo__speed { display: flex; align-items: center; gap: 5px; flex: none; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.15); }
+  .ipx-lumo__speed b { font-size: 32px; font-weight: 800; color: #c6f432; line-height: 1; font-variant-numeric: tabular-nums; min-width: 2.1ch; text-align: right; }
+  .ipx-lumo__speed i { font-style: normal; font-size: 10px; font-weight: 700; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: #b9c3dd; }
+  .ipx-lumo__msg { flex: 1; min-width: 0; }
+  .ipx-lumo__msg strong, .ipx-lumo__msg span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ipx-lumo__msg strong { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+  .ipx-lumo__msg em { font-style: normal; color: #c6f432; }
+  .ipx-lumo__msg span { display: block; margin-top: 3px; font-size: 12.5px; color: #b9c3dd; }
+  .ipx-lumo__msg.is-yes strong { color: #c6f432; } .ipx-lumo__msg.is-soon strong { color: #ffc94a; }
+  .ipx-lumo__msg &gt; * { animation: ipx-lumo-in .35s ease-out; }
+  .ipx-lumo__act { position: relative; z-index: 1; display: flex; flex: none; border-radius: 99px; background: #fff; padding: 3px; }
+  .ipx-lumo__act select { appearance: auto; border: 0; background: transparent; color: #0b1736; font-family: inherit; font-size: 13px; font-weight: 600; padding: 0 4px 0 10px; max-width: 118px; cursor: pointer; outline-offset: 2px; }
+  .ipx-lumo__act a { padding: 9px 15px; border-radius: 99px; background: #c6f432; color: #0b1736; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ipx-lumo__act a:hover { background: #d8ff55; }
+  .ipx-lumo.is-picked .ipx-lumo__act a { animation: ipx-lumo-pulse 1.4s ease-in-out 3; }
+  @container (max-width: 640px) { .ipx-lumo__speed { display: none; } }
+  @container (max-width: 520px) {
+    .ipx-lumo__in { flex-wrap: wrap; gap: 10px 12px; padding: 12px; }
+    .ipx-lumo__msg { flex-basis: 0; }
+    .ipx-lumo__msg strong, .ipx-lumo__msg span { white-space: normal; }
+    .ipx-lumo__msg strong { font-size: 14.5px; } .ipx-lumo__msg span { font-size: 12px; }
+    .ipx-lumo__brand svg { width: 34px; height: 34px; } .ipx-lumo__brand b { font-size: 21px; }
+    .ipx-lumo__act { flex-basis: 100%; justify-content: space-between; }
+    .ipx-lumo__act select { max-width: none; flex: 1; }
+  }
+  @keyframes ipx-lumo-sweep { to { background-position: -250% 0; } }
+  @keyframes ipx-lumo-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes ipx-lumo-pulse { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .ipx-lumo *, .ipx-lumo::before { animation: none !important; } }
+&lt;/style&gt;
+&lt;script&gt;
+  (function () {
+    var me = document.currentScript
+    var root = (me &amp;&amp; me.parentNode || document).querySelector('.ipx-lumo:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    // Count the speed up to 100 the first time the ad scrolls into view
+    var speed = root.querySelector('[data-speed]')
+    function countUp() {
+      var t0 = performance.now()
+      ;(function step(now) {
+        var p = Math.min(1, (now - t0) / 1400)
+        speed.textContent = Math.round(100 * (1 - Math.pow(1 - p, 3)))
+        if (p &lt; 1) requestAnimationFrame(step)
+      })(t0)
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); countUp() } }, { threshold: 0.5 })
+      io.observe(root)
+    } else countUp()
+
+    // Area checker (sample data)
+    var soon = { Ikorodu: 'February', Kubwa: 'March', Rumuola: 'February' }
+    var msg = root.querySelector('.ipx-lumo__msg'), select = root.querySelector('select'), link = root.querySelector('.ipx-lumo__act a')
+    select.addEventListener('change', function () {
+      var area = select.value
+      root.classList.toggle('is-picked', !!area)
+      if (!area) {
+        msg.className = 'ipx-lumo__msg'
+        msg.innerHTML = '&lt;strong&gt;Fibre from &lt;em&gt;₦18,500&lt;/em&gt;/month&lt;/strong&gt;&lt;span&gt;Unlimited. Is Lumo on your street?&lt;/span&gt;'
+        link.textContent = 'Check →'
+        return
+      }
+      if (soon[area]) {
+        msg.className = 'ipx-lumo__msg is-soon'
+        msg.innerHTML = '&lt;strong&gt;' + area + ': coming in ' + soon[area] + '&lt;/strong&gt;&lt;span&gt;Join the waitlist, first month free&lt;/span&gt;'
+        link.textContent = 'Join waitlist →'
+      } else {
+        msg.className = 'ipx-lumo__msg is-yes'
+        msg.innerHTML = '&lt;strong&gt;Live in ' + area + ' ✓&lt;/strong&gt;&lt;span&gt;Free install in 48 hours, no data caps&lt;/span&gt;'
+        link.textContent = 'Book install →'
+      }
+    })
+  })()
+&lt;/script&gt;
+</pre><button type="button" class="copy" data-copy="lumo">Copy code</button></details></figure>
+      </div>
+    </article><article class="fmt">
+      <div>
+        <h3><span class="num" style="color:#fff">2</span> Under the lead story</h3>
+        <p class="size">728 × 90 pixels</p>
+        <p>Straight after the main Top Story, in the centre column.</p>
+        <div class="accepts"><span>Image</span><span>Animated GIF</span><span>JavaScript / HTML</span><span>Text ad</span></div>
+      </div>
+      <div class="demo">
+        <figure><figcaption>Animated GIF</figcaption><img src="gif/jollof-rush-728x90.gif" alt="Sample Under the lead story ad" width="728" /></figure>
+        
+      </div>
+    </article><article class="fmt">
+      <div>
+        <h3><span class="num" style="color:#fff">3</span> Sidebar box (MPU)</h3>
+        <p class="size">300 × 250 pixels</p>
+        <p>Right-hand column, above Most Read. Also shows on section pages.</p>
+        <div class="accepts"><span>Image</span><span>Animated GIF</span><span>JavaScript / HTML</span><span>Text ad</span></div>
+      </div>
+      <div class="demo">
+        <figure><figcaption>Animated GIF</figcaption><img src="gif/eko-lights-300x250.gif" alt="Sample Sidebar box (MPU) ad" width="300" /></figure>
+        <figure><figcaption>JavaScript ad (try it)</figcaption><div class="js-live" style="--w:300px" data-js-live="eko"></div>
+          <details><summary>Show the ad code</summary><pre>&lt;!-- SAMPLE AD (made-up brand) · Sidebar MPU 300×250 · Live countdown to the festival.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". --&gt;
+&lt;a class="ipx-eko" href="https://example.com/eko-lights" target="_blank" rel="sponsored noopener"&gt;
+  &lt;span class="ipx-eko__lights" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;span class="ipx-eko__spark ipx-eko__spark--a" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;span class="ipx-eko__spark ipx-eko__spark--b" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;span class="ipx-eko__title"&gt;EKO LIGHTS&lt;/span&gt;
+  &lt;span class="ipx-eko__sub"&gt;Festival · Lagos · 27–28 Dec&lt;/span&gt;
+  &lt;span class="ipx-eko__clock" aria-live="off"&gt;
+    &lt;span&gt;&lt;b data-u="d"&gt;00&lt;/b&gt;&lt;i&gt;days&lt;/i&gt;&lt;/span&gt;
+    &lt;span&gt;&lt;b data-u="h"&gt;00&lt;/b&gt;&lt;i&gt;hrs&lt;/i&gt;&lt;/span&gt;
+    &lt;span&gt;&lt;b data-u="m"&gt;00&lt;/b&gt;&lt;i&gt;mins&lt;/i&gt;&lt;/span&gt;
+    &lt;span&gt;&lt;b data-u="s"&gt;00&lt;/b&gt;&lt;i&gt;secs&lt;/i&gt;&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span class="ipx-eko__note"&gt;20+ artists · food village · fireworks&lt;/span&gt;
+  &lt;span class="ipx-eko__cta"&gt;Get tickets · from ₦15,000&lt;/span&gt;
+&lt;/a&gt;
+&lt;style&gt;
+  .ipx-eko { container-type: inline-size; position: relative; display: block; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 250; overflow: hidden; border-radius: 6px; background: #1b0a35; color: #fff; text-align: center; text-decoration: none; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; }
+  .ipx-eko &gt; span { position: absolute; left: 0; right: 0; display: block; }
+  .ipx-eko__lights { top: 2cqw; height: 12cqw; display: flex !important; justify-content: space-around; border-top: 1px solid rgba(255,255,255,.2); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+  .ipx-eko__lights i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--c); box-shadow: 0 0 3cqw var(--c); transform: translateY(var(--y)); animation: ipx-eko-twinkle 1.6s ease-in-out infinite; animation-delay: var(--d); }
+  .ipx-eko__title { top: 19cqw; font-size: 12.5cqw; font-weight: 800; letter-spacing: .02em; color: #ffc94a; line-height: 1; }
+  .ipx-eko__sub { top: 34cqw; font-size: 3.8cqw; letter-spacing: .3em; text-transform: uppercase; opacity: .8; }
+  .ipx-eko__clock { top: 42cqw; display: flex !important; justify-content: center; gap: 2.4cqw; }
+  .ipx-eko__clock span { width: 15cqw; padding: 1.6cqw 0; border-radius: 2.4cqw; background: rgba(255,255,255,.08); }
+  .ipx-eko__clock b { display: block; font-size: 7.4cqw; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .ipx-eko__clock i { display: block; font-size: 2.8cqw; font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #ff4fa3; }
+  .ipx-eko__clock.is-now { font-size: 6cqw; font-weight: 800; color: #4fd1ff; padding-top: 3cqw; }
+  .ipx-eko__note { top: 61.5cqw; font-size: 3.9cqw; font-weight: 600; color: #4fd1ff; }
+  .ipx-eko__cta { left: 15% !important; right: 15% !important; bottom: 5cqw; padding: 2.6cqw 0; border-radius: 99px; background: #ff4fa3; font-size: 4.4cqw; font-weight: 700; animation: ipx-eko-pulse 1.8s ease-in-out infinite; }
+  .ipx-eko:hover .ipx-eko__cta { background: #ff2f92; }
+  .ipx-eko__spark { width: 14cqw; height: 14cqw; border-radius: 50%; background: radial-gradient(circle, transparent 35%, var(--c) 37%, transparent 40%), conic-gradient(from 0deg, var(--c) 0 3%, transparent 3% 12.5%, var(--c) 12.5% 15.5%, transparent 15.5% 25%, var(--c) 25% 28%, transparent 28% 37.5%, var(--c) 37.5% 40.5%, transparent 40.5% 50%, var(--c) 50% 53%, transparent 53% 62.5%, var(--c) 62.5% 65.5%, transparent 65.5% 75%, var(--c) 75% 78%, transparent 78% 87.5%, var(--c) 87.5% 90.5%, transparent 90.5%); -webkit-mask: radial-gradient(circle, transparent 30%, #000 32%); mask: radial-gradient(circle, transparent 30%, #000 32%); opacity: 0; animation: ipx-eko-burst 3.2s ease-out infinite; }
+  .ipx-eko__spark--a { --c: #4fd1ff; top: 6cqw; left: auto !important; right: 4cqw !important; }
+  .ipx-eko__spark--b { --c: #ff4fa3; top: 8cqw; left: 4cqw !important; right: auto !important; animation-delay: 1.6s; }
+  @keyframes ipx-eko-twinkle { 50% { opacity: .35; } }
+  @keyframes ipx-eko-pulse { 50% { transform: scale(1.04); } }
+  @keyframes ipx-eko-burst { 0% { opacity: 0; transform: scale(.2); } 10% { opacity: 1; } 45% { opacity: 0; transform: scale(1); } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ipx-eko *, .ipx-eko { animation: none !important; } }
+&lt;/style&gt;
+&lt;script&gt;
+  (function () {
+    var me = document.currentScript
+    var root = (me &amp;&amp; me.parentNode || document).querySelector('.ipx-eko:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    // Festival lights along the top
+    var colours = ['#ffc94a', '#ff4fa3', '#4fd1ff', '#8cff7a'], row = root.querySelector('.ipx-eko__lights'), n = 12
+    for (var i = 0; i &lt; n; i++) {
+      var b = document.createElement('i'), u = (i + 0.5) / n
+      b.style.setProperty('--c', colours[i % 4])
+      b.style.setProperty('--y', (Math.sin(u * Math.PI) * 6).toFixed(1) + 'cqw')
+      b.style.setProperty('--d', (i * 0.27 % 1.6).toFixed(2) + 's')
+      row.appendChild(b)
+    }
+
+    // Live countdown to the opening night (Lagos time)
+    var start = new Date('2026-12-27T18:00:00+01:00').getTime()
+    var end = new Date('2026-12-29T00:00:00+01:00').getTime()
+    var clock = root.querySelector('.ipx-eko__clock')
+    var pad = function (v) { return (v &lt; 10 ? '0' : '') + v }
+    function tick() {
+      if (!root.isConnected) return clearInterval(timer)
+      var now = Date.now(), left = Math.max(0, Math.floor((start - now) / 1000))
+      if (now &gt;= start) {
+        clock.className = 'ipx-eko__clock is-now'
+        clock.textContent = now &lt; end ? 'Happening now. Come through!' : 'See you next December!'
+        return clearInterval(timer)
+      }
+      var parts = { d: Math.floor(left / 86400), h: Math.floor(left % 86400 / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 }
+      for (var k in parts) clock.querySelector('[data-u="' + k + '"]').textContent = pad(parts[k])
+    }
+    var timer = setInterval(tick, 1000)
+    tick()
+  })()
+&lt;/script&gt;
+</pre><button type="button" class="copy" data-copy="eko">Copy code</button></details></figure>
+      </div>
+    </article><article class="fmt">
+      <div>
+        <h3><span class="num" style="color:#fff">4</span> Mid-page banner</h3>
+        <p class="size">728 × 90 pixels</p>
+        <p>Between Breaking Stories and the section blocks.</p>
+        <div class="accepts"><span>Image</span><span>Animated GIF</span><span>JavaScript / HTML</span><span>Text ad</span></div>
+      </div>
+      <div class="demo">
+        <figure><figcaption>Animated GIF</figcaption><img src="gif/eko-lights-728x90.gif" alt="Sample Mid-page banner ad" width="728" /></figure>
+        
+      </div>
+    </article><article class="fmt">
+      <div>
+        <h3><span class="num" style="color:#fff">5</span> Sidebar half page</h3>
+        <p class="size">300 × 600 pixels</p>
+        <p>Right-hand column, under Un-Confirmed. Big, tall, premium space.</p>
+        <div class="accepts"><span>Image</span><span>Animated GIF</span><span>JavaScript / HTML</span><span>Text ad</span></div>
+      </div>
+      <div class="demo">
+        <figure><figcaption>Animated GIF</figcaption><img src="gif/gidi-gadgets-300x600.gif" alt="Sample Sidebar half page ad" width="300" /></figure>
+        <figure><figcaption>JavaScript ad (try it)</figcaption><div class="js-live" style="--w:300px" data-js-live="gidi"></div>
+          <details><summary>Show the ad code</summary><pre>&lt;!-- SAMPLE AD (made-up brand) · Sidebar half page 300×600 · Swipeable product carousel with a sale countdown.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". --&gt;
+&lt;div class="ipx-gg"&gt;
+  &lt;div class="ipx-gg__top"&gt;GIDI GADGETS&lt;/div&gt;
+  &lt;p class="ipx-gg__kicker"&gt;CHRISTMAS&lt;/p&gt;
+  &lt;p class="ipx-gg__big"&gt;MEGA SALE&lt;/p&gt;
+  &lt;p class="ipx-gg__ends"&gt;Ends in &lt;b data-ends&gt;—&lt;/b&gt;&lt;/p&gt;
+  &lt;div class="ipx-gg__card"&gt;
+    &lt;button type="button" class="ipx-gg__nav ipx-gg__nav--prev" aria-label="Previous deal"&gt;‹&lt;/button&gt;
+    &lt;button type="button" class="ipx-gg__nav ipx-gg__nav--next" aria-label="Next deal"&gt;›&lt;/button&gt;
+    &lt;a class="ipx-gg__slide" href="https://example.com/gidi-gadgets" target="_blank" rel="sponsored noopener"&gt;&lt;/a&gt;
+  &lt;/div&gt;
+  &lt;div class="ipx-gg__dots" role="tablist"&gt;&lt;/div&gt;
+  &lt;p class="ipx-gg__perk"&gt;Free delivery in Lagos &amp;amp; Abuja&lt;/p&gt;
+  &lt;p class="ipx-gg__perk ipx-gg__perk--soft"&gt;Pay on delivery · 1-year warranty&lt;/p&gt;
+  &lt;a class="ipx-gg__cta" href="https://example.com/gidi-gadgets" target="_blank" rel="sponsored noopener"&gt;Shop the sale →&lt;/a&gt;
+&lt;/div&gt;
+&lt;style&gt;
+  .ipx-gg { container-type: inline-size; position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 600; overflow: hidden; border-radius: 6px; background: #fff6ec; color: #1b1b1b; text-align: center; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; display: flex; flex-direction: column; }
+  .ipx-gg p { margin: 0; }
+  .ipx-gg__top { padding: 6.5cqw 0; background: #d7263d; color: #fff; font-size: 7cqw; font-weight: 800; letter-spacing: .1em; }
+  .ipx-gg__kicker { margin-top: 6cqw !important; font-size: 4.6cqw; font-weight: 700; letter-spacing: .35em; color: #d7263d; }
+  .ipx-gg__big { font-size: 13.4cqw; font-weight: 800; line-height: 1.05; }
+  .ipx-gg__ends { margin-top: 1cqw !important; font-size: 4.2cqw; font-weight: 600; color: #d7263d; }
+  .ipx-gg__ends b { font-variant-numeric: tabular-nums; }
+  .ipx-gg__card { position: relative; margin: 4cqw 8cqw 0; height: 85cqw; border: 1px solid #f0e2d2; border-radius: 5cqw; background: #fff; overflow: hidden; }
+  .ipx-gg__slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5cqw; color: inherit; text-decoration: none; animation: ipx-gg-in .45s cubic-bezier(.2,.8,.2,1); }
+  .ipx-gg__slide.is-back { animation-name: ipx-gg-in-back; }
+  .ipx-gg__art { flex: 1; display: grid; place-items: center; width: 100%; }
+  .ipx-gg__art svg { width: 62%; height: auto; max-height: 52cqw; }
+  .ipx-gg__badge { position: absolute; top: 4cqw; right: 4cqw; width: 18cqw; height: 18cqw; border-radius: 50%; display: grid; place-items: center; background: #d7263d; color: #fff; font-size: 5cqw; font-weight: 800; animation: ipx-gg-pop .5s .3s both; }
+  .ipx-gg__name { font-size: 4.8cqw; font-weight: 700; padding: 0 4cqw; }
+  .ipx-gg__prices { margin-top: 2cqw; display: flex; align-items: baseline; gap: 4cqw; }
+  .ipx-gg__was { position: relative; font-size: 4.6cqw; color: #9a9088; }
+  .ipx-gg__was::after { content: ''; position: absolute; left: 0; top: 52%; height: 2px; width: 100%; background: #d7263d; transform-origin: left; animation: ipx-gg-strike .45s .55s both; }
+  .ipx-gg__now { font-size: 7.6cqw; font-weight: 800; color: #d7263d; animation: ipx-gg-fade .4s .85s both; }
+  .ipx-gg__nav { position: absolute; z-index: 2; top: 32%; width: 9cqw; height: 9cqw; border: 0; border-radius: 50%; background: rgba(27,27,27,.06); color: #1b1b1b; font-size: 6cqw; line-height: 1; cursor: pointer; }
+  .ipx-gg__nav:hover { background: rgba(27,27,27,.14); }
+  .ipx-gg__nav--prev { left: 2.5cqw; } .ipx-gg__nav--next { right: 2.5cqw; }
+  .ipx-gg__dots { display: flex; justify-content: center; gap: 2.4cqw; margin: 4cqw 0 3cqw; }
+  .ipx-gg__dots button { width: 2.4cqw; height: 2.4cqw; padding: 0; border: 0; border-radius: 99px; background: #e3d3c2; cursor: pointer; transition: width .3s, background .3s; }
+  .ipx-gg__dots button[aria-selected='true'] { width: 6cqw; background: #d7263d; }
+  .ipx-gg__perk { font-size: 4.3cqw; font-weight: 600; }
+  .ipx-gg__perk--soft { margin-top: .8cqw !important; font-size: 4cqw; font-weight: 500; color: #8a7f75; }
+  .ipx-gg__cta { margin: auto 13cqw 6cqw; padding: 4cqw 0; border-radius: 99px; background: #1b1b1b; color: #fff; font-size: 5.3cqw; font-weight: 700; text-decoration: none; animation: ipx-gg-pulse 1.8s ease-in-out infinite; }
+  .ipx-gg__cta:hover { background: #d7263d; }
+  @keyframes ipx-gg-in { from { opacity: 0; transform: translateX(14%); } }
+  @keyframes ipx-gg-in-back { from { opacity: 0; transform: translateX(-14%); } }
+  @keyframes ipx-gg-pop { from { transform: scale(0) rotate(-30deg); } }
+  @keyframes ipx-gg-strike { from { transform: scaleX(0); } }
+  @keyframes ipx-gg-fade { from { opacity: 0; transform: translateY(30%); } }
+  @keyframes ipx-gg-pulse { 50% { transform: scale(1.035); } }
+  @media (prefers-reduced-motion: reduce) { .ipx-gg *, .ipx-gg *::after { animation: none !important; } }
+&lt;/style&gt;
+&lt;script&gt;
+  (function () {
+    var me = document.currentScript
+    var root = (me &amp;&amp; me.parentNode || document).querySelector('.ipx-gg:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    var deals = [
+      { name: '5G Smartphone · 256GB', was: '₦450,000', now: '₦299,000', off: '-34%',
+        art: '&lt;svg viewBox="0 0 120 150"&gt;&lt;rect x="24" y="5" width="72" height="140" rx="13" fill="#1e1e24"/&gt;&lt;rect x="30" y="13" width="60" height="124" rx="8" fill="#3b5bff"/&gt;&lt;circle cx="52" cy="55" r="26" fill="#7c93ff"/&gt;&lt;circle cx="74" cy="97" r="20" fill="#ff7aa8" opacity=".85"/&gt;&lt;rect x="50" y="17" width="20" height="5" rx="2.5" fill="#1e1e24"/&gt;&lt;/svg&gt;' },
+      { name: 'Wireless earbuds', was: '₦85,000', now: '₦52,000', off: '-39%',
+        art: '&lt;svg viewBox="0 0 120 110"&gt;&lt;rect x="8" y="40" width="104" height="66" rx="30" fill="#f4f4f6" stroke="#d9d9e0" stroke-width="2"/&gt;&lt;line x1="10" y1="64" x2="110" y2="64" stroke="#d9d9e0" stroke-width="2"/&gt;&lt;ellipse cx="34" cy="26" rx="16" ry="22" fill="#fff" stroke="#d9d9e0" stroke-width="2"/&gt;&lt;ellipse cx="86" cy="26" rx="16" ry="22" fill="#fff" stroke="#d9d9e0" stroke-width="2"/&gt;&lt;circle cx="60" cy="88" r="3" fill="#1f8a4c"/&gt;&lt;/svg&gt;' },
+      { name: '55-inch 4K Smart TV', was: '₦780,000', now: '₦529,000', off: '-32%',
+        art: '&lt;svg viewBox="0 0 190 135"&gt;&lt;rect x="3" y="3" width="184" height="108" rx="6" fill="#1e1e24"/&gt;&lt;rect x="9" y="9" width="172" height="96" rx="3" fill="#1f8a4c"/&gt;&lt;circle cx="135" cy="41" r="18" fill="#ffb703"/&gt;&lt;path d="M9 105 L65 55 L105 85 L135 65 L181 105 Z" fill="#14663a"/&gt;&lt;rect x="91" y="111" width="8" height="14" fill="#1e1e24"/&gt;&lt;rect x="61" y="123" width="68" height="6" rx="3" fill="#1e1e24"/&gt;&lt;/svg&gt;' },
+      { name: 'Smart watch · fitness', was: '₦120,000', now: '₦79,500', off: '-34%',
+        art: '&lt;svg viewBox="0 0 100 150"&gt;&lt;rect x="32" y="2" width="36" height="40" rx="6" fill="#ff7aa8"/&gt;&lt;rect x="32" y="108" width="36" height="40" rx="6" fill="#ff7aa8"/&gt;&lt;rect x="18" y="34" width="64" height="82" rx="18" fill="#1e1e24"/&gt;&lt;rect x="25" y="41" width="50" height="68" rx="12" fill="#111"/&gt;&lt;text x="50" y="80" font-family="Avenir Next, sans-serif" font-size="18" font-weight="800" fill="#8cff7a" text-anchor="middle"&gt;10:09&lt;/text&gt;&lt;rect x="82" y="64" width="5" height="14" rx="2" fill="#1e1e24"/&gt;&lt;/svg&gt;' },
+    ]
+
+    var slide = root.querySelector('.ipx-gg__slide'), dots = root.querySelector('.ipx-gg__dots'), i = 0, timer
+    deals.forEach(function (d, k) {
+      var b = document.createElement('button')
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', d.name)
+      b.onclick = function () { show(k, k &lt; i); restart() }
+      dots.appendChild(b)
+    })
+    function show(k, back) {
+      i = (k + deals.length) % deals.length
+      var d = deals[i]
+      slide.className = 'ipx-gg__slide' + (back ? ' is-back' : '')
+      void slide.offsetWidth // restart the entrance animation
+      slide.innerHTML = '&lt;span class="ipx-gg__badge"&gt;' + d.off + '&lt;/span&gt;&lt;span class="ipx-gg__art"&gt;' + d.art + '&lt;/span&gt;' +
+        '&lt;span class="ipx-gg__name"&gt;' + d.name + '&lt;/span&gt;&lt;span class="ipx-gg__prices"&gt;&lt;span class="ipx-gg__was"&gt;' + d.was + '&lt;/span&gt;&lt;span class="ipx-gg__now"&gt;' + d.now + '&lt;/span&gt;&lt;/span&gt;'
+      Array.prototype.forEach.call(dots.children, function (b, n) { b.setAttribute('aria-selected', String(n === i)) })
+    }
+    function restart() { clearInterval(timer); timer = setInterval(function () { if (!root.isConnected) return clearInterval(timer); show(i + 1) }, 3500) }
+    root.querySelector('.ipx-gg__nav--prev').onclick = function () { show(i - 1, true); restart() }
+    root.querySelector('.ipx-gg__nav--next').onclick = function () { show(i + 1); restart() }
+    root.addEventListener('mouseenter', function () { clearInterval(timer) })
+    root.addEventListener('mouseleave', restart)
+    // Swipe on phones
+    var x0 = null
+    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX }, { passive: true })
+    root.addEventListener('touchend', function (e) {
+      if (x0 === null) return
+      var dx = e.changedTouches[0].clientX - x0; x0 = null
+      if (Math.abs(dx) &gt; 40) { show(dx &lt; 0 ? i + 1 : i - 1, dx &gt; 0); restart() }
+    })
+    show(0); restart()
+
+    // "Ends in" countdown to midnight on 31 December, Lagos time
+    var endsAt = new Date('2027-01-01T00:00:00+01:00').getTime(), ends = root.querySelector('[data-ends]')
+    function tick() {
+      var s = Math.max(0, Math.floor((endsAt - Date.now()) / 1000))
+      if (!s) { ends.parentNode.textContent = 'Sale extended. Shop now'; return clearInterval(t2) }
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60
+      ends.textContent = (d ? d + 'd ' : '') + h + 'h ' + (m &lt; 10 ? '0' : '') + m + 'm ' + (sec &lt; 10 ? '0' : '') + sec + 's'
+      if (!root.isConnected) clearInterval(t2)
+    }
+    var t2 = setInterval(tick, 1000); tick()
+  })()
+&lt;/script&gt;
+</pre><button type="button" class="copy" data-copy="gidi">Copy code</button></details></figure>
+      </div>
+    </article><article class="fmt">
+      <div>
+        <h3><span class="num" style="color:#fff">6</span> Mobile banner</h3>
+        <p class="size">320 × 100 pixels</p>
+        <p>Phones only, under the menu.</p>
+        <div class="accepts"><span>Image</span><span>Animated GIF</span><span>JavaScript / HTML</span><span>Text ad</span></div>
+      </div>
+      <div class="demo">
+        <figure><figcaption>Animated GIF</figcaption><img src="gif/jollof-rush-320x100.gif" alt="Sample Mobile banner ad" width="320" /></figure>
+        
+      </div>
+    </article>
+  </section>
+
+  <section class="formats">
+    <h2>Text ads and sponsored links</h2>
+    <p class="lede">No design needed: the advertiser sends a headline, a line of text and a link.</p>
+    <div class="textads">
+      <figure style="margin:0"><figcaption class="adv" style="text-align:left">Text ad (any space)</figcaption>
+        <a class="textad" href="https://example.com" target="_blank" rel="sponsored noopener"><b>Move to the island before January rent goes up</b><span>2-bed flats in Lekki Phase 1 from ₦4.5m a year. Inspections this weekend.</span></a></figure>
+      <figure style="margin:0"><figcaption class="adv" style="text-align:left">Sponsored link (inside stories)</figcaption>
+        <a class="sponsored" href="https://example.com" target="_blank" rel="sponsored noopener"><em>Sponsored</em><u>Move to the island: 2-bed flats in Lekki from ₦4.5m</u><i>→</i></a></figure>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>Putting an ad live</h2>
+    <ol>
+      <li>In the admin, open <b>Ad Manager</b> and create a new ad.</li>
+      <li>Pick the <b>type</b> (Banner image, JavaScript / HTML tag, or Text ad) and the <b>placement</b> (the space number above).</li>
+      <li>Upload the image or GIF at the exact size (or twice the size for sharp screens), or paste the ad code.</li>
+      <li>Add the advertiser’s link, then set the <b>start and end dates</b>. The ad goes live and comes down on its own.</li>
+      <li>Ad Manager counts views and clicks for every ad.</li>
+    </ol>
+  </section>
+  <footer>InfoPype · Sample ads for illustration only.</footer>
+</div>
+
+<template id="js-lumo"><!-- SAMPLE AD (made-up brand) · Leaderboard 728×90 · Readers pick their area and see if the service is there.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". -->
+<div class="ipx-lumo"><div class="ipx-lumo__in">
+  <div class="ipx-lumo__brand" aria-hidden="true">
+    <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#c6f432"/><path d="M10 22a12 12 0 0 1 24 0M15 22a7 7 0 0 1 14 0" stroke="#0b1736" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="22" cy="23" r="2.6" fill="#0b1736"/></svg>
+    <span><b>lumo</b><i>FIBRE</i></span>
+  </div>
+  <div class="ipx-lumo__speed" aria-label="100 megabits per second, unlimited"><b data-speed>0</b><i>Mbps</i></div>
+  <div class="ipx-lumo__msg" aria-live="polite">
+    <strong>Fibre from <em>₦18,500</em>/month</strong>
+    <span>Unlimited. Is Lumo on your street?</span>
+  </div>
+  <div class="ipx-lumo__act">
+    <select aria-label="Pick your area">
+      <option value="">Your area</option>
+      <optgroup label="Lagos"><option>Lekki</option><option>Ikoyi</option><option>Victoria Island</option><option>Ajah</option><option>Yaba</option><option>Surulere</option><option>Ikeja</option><option>Ikorodu</option></optgroup>
+      <optgroup label="Abuja"><option>Wuse</option><option>Maitama</option><option>Gwarinpa</option><option>Kubwa</option></optgroup>
+      <optgroup label="Port Harcourt"><option>GRA</option><option>Rumuola</option></optgroup>
+    </select>
+    <a href="https://example.com/lumo-fibre" target="_blank" rel="sponsored noopener">Check →</a>
+  </div>
+</div></div>
+<style>
+  .ipx-lumo { container-type: inline-size; position: relative; width: 100%; max-width: 728px; margin: 0 auto; overflow: hidden; border-radius: 6px; background: #0b1736; color: #fff; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; }
+  .ipx-lumo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(198,244,50,.09) 50%, transparent 60%) 0 0 / 250% 100%; animation: ipx-lumo-sweep 4s linear infinite; pointer-events: none; }
+  .ipx-lumo * { box-sizing: border-box; }
+  .ipx-lumo__in { position: relative; display: flex; align-items: center; gap: 14px; min-height: 90px; padding: 10px 14px; }
+  .ipx-lumo__brand { display: flex; align-items: center; gap: 9px; flex: none; }
+  .ipx-lumo__brand svg { width: 40px; height: 40px; }
+  .ipx-lumo__brand b { display: block; font-size: 24px; font-weight: 800; line-height: 1; }
+  .ipx-lumo__brand i { display: block; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .3em; color: #c6f432; }
+  .ipx-lumo__speed { display: flex; align-items: center; gap: 5px; flex: none; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.15); }
+  .ipx-lumo__speed b { font-size: 32px; font-weight: 800; color: #c6f432; line-height: 1; font-variant-numeric: tabular-nums; min-width: 2.1ch; text-align: right; }
+  .ipx-lumo__speed i { font-style: normal; font-size: 10px; font-weight: 700; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: #b9c3dd; }
+  .ipx-lumo__msg { flex: 1; min-width: 0; }
+  .ipx-lumo__msg strong, .ipx-lumo__msg span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ipx-lumo__msg strong { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+  .ipx-lumo__msg em { font-style: normal; color: #c6f432; }
+  .ipx-lumo__msg span { display: block; margin-top: 3px; font-size: 12.5px; color: #b9c3dd; }
+  .ipx-lumo__msg.is-yes strong { color: #c6f432; } .ipx-lumo__msg.is-soon strong { color: #ffc94a; }
+  .ipx-lumo__msg > * { animation: ipx-lumo-in .35s ease-out; }
+  .ipx-lumo__act { position: relative; z-index: 1; display: flex; flex: none; border-radius: 99px; background: #fff; padding: 3px; }
+  .ipx-lumo__act select { appearance: auto; border: 0; background: transparent; color: #0b1736; font-family: inherit; font-size: 13px; font-weight: 600; padding: 0 4px 0 10px; max-width: 118px; cursor: pointer; outline-offset: 2px; }
+  .ipx-lumo__act a { padding: 9px 15px; border-radius: 99px; background: #c6f432; color: #0b1736; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ipx-lumo__act a:hover { background: #d8ff55; }
+  .ipx-lumo.is-picked .ipx-lumo__act a { animation: ipx-lumo-pulse 1.4s ease-in-out 3; }
+  @container (max-width: 640px) { .ipx-lumo__speed { display: none; } }
+  @container (max-width: 520px) {
+    .ipx-lumo__in { flex-wrap: wrap; gap: 10px 12px; padding: 12px; }
+    .ipx-lumo__msg { flex-basis: 0; }
+    .ipx-lumo__msg strong, .ipx-lumo__msg span { white-space: normal; }
+    .ipx-lumo__msg strong { font-size: 14.5px; } .ipx-lumo__msg span { font-size: 12px; }
+    .ipx-lumo__brand svg { width: 34px; height: 34px; } .ipx-lumo__brand b { font-size: 21px; }
+    .ipx-lumo__act { flex-basis: 100%; justify-content: space-between; }
+    .ipx-lumo__act select { max-width: none; flex: 1; }
+  }
+  @keyframes ipx-lumo-sweep { to { background-position: -250% 0; } }
+  @keyframes ipx-lumo-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes ipx-lumo-pulse { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .ipx-lumo *, .ipx-lumo::before { animation: none !important; } }
+</style>
+<script>
+  (function () {
+    var me = document.currentScript
+    var root = (me && me.parentNode || document).querySelector('.ipx-lumo:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    // Count the speed up to 100 the first time the ad scrolls into view
+    var speed = root.querySelector('[data-speed]')
+    function countUp() {
+      var t0 = performance.now()
+      ;(function step(now) {
+        var p = Math.min(1, (now - t0) / 1400)
+        speed.textContent = Math.round(100 * (1 - Math.pow(1 - p, 3)))
+        if (p < 1) requestAnimationFrame(step)
+      })(t0)
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); countUp() } }, { threshold: 0.5 })
+      io.observe(root)
+    } else countUp()
+
+    // Area checker (sample data)
+    var soon = { Ikorodu: 'February', Kubwa: 'March', Rumuola: 'February' }
+    var msg = root.querySelector('.ipx-lumo__msg'), select = root.querySelector('select'), link = root.querySelector('.ipx-lumo__act a')
+    select.addEventListener('change', function () {
+      var area = select.value
+      root.classList.toggle('is-picked', !!area)
+      if (!area) {
+        msg.className = 'ipx-lumo__msg'
+        msg.innerHTML = '<strong>Fibre from <em>₦18,500</em>/month</strong><span>Unlimited. Is Lumo on your street?</span>'
+        link.textContent = 'Check →'
+        return
+      }
+      if (soon[area]) {
+        msg.className = 'ipx-lumo__msg is-soon'
+        msg.innerHTML = '<strong>' + area + ': coming in ' + soon[area] + '</strong><span>Join the waitlist, first month free</span>'
+        link.textContent = 'Join waitlist →'
+      } else {
+        msg.className = 'ipx-lumo__msg is-yes'
+        msg.innerHTML = '<strong>Live in ' + area + ' ✓</strong><span>Free install in 48 hours, no data caps</span>'
+        link.textContent = 'Book install →'
+      }
+    })
+  })()
+</script>
+</template>
+<template id="js-eko"><!-- SAMPLE AD (made-up brand) · Sidebar MPU 300×250 · Live countdown to the festival.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". -->
+<a class="ipx-eko" href="https://example.com/eko-lights" target="_blank" rel="sponsored noopener">
+  <span class="ipx-eko__lights" aria-hidden="true"></span>
+  <span class="ipx-eko__spark ipx-eko__spark--a" aria-hidden="true"></span>
+  <span class="ipx-eko__spark ipx-eko__spark--b" aria-hidden="true"></span>
+  <span class="ipx-eko__title">EKO LIGHTS</span>
+  <span class="ipx-eko__sub">Festival · Lagos · 27–28 Dec</span>
+  <span class="ipx-eko__clock" aria-live="off">
+    <span><b data-u="d">00</b><i>days</i></span>
+    <span><b data-u="h">00</b><i>hrs</i></span>
+    <span><b data-u="m">00</b><i>mins</i></span>
+    <span><b data-u="s">00</b><i>secs</i></span>
+  </span>
+  <span class="ipx-eko__note">20+ artists · food village · fireworks</span>
+  <span class="ipx-eko__cta">Get tickets · from ₦15,000</span>
+</a>
+<style>
+  .ipx-eko { container-type: inline-size; position: relative; display: block; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 250; overflow: hidden; border-radius: 6px; background: #1b0a35; color: #fff; text-align: center; text-decoration: none; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; }
+  .ipx-eko > span { position: absolute; left: 0; right: 0; display: block; }
+  .ipx-eko__lights { top: 2cqw; height: 12cqw; display: flex !important; justify-content: space-around; border-top: 1px solid rgba(255,255,255,.2); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+  .ipx-eko__lights i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--c); box-shadow: 0 0 3cqw var(--c); transform: translateY(var(--y)); animation: ipx-eko-twinkle 1.6s ease-in-out infinite; animation-delay: var(--d); }
+  .ipx-eko__title { top: 19cqw; font-size: 12.5cqw; font-weight: 800; letter-spacing: .02em; color: #ffc94a; line-height: 1; }
+  .ipx-eko__sub { top: 34cqw; font-size: 3.8cqw; letter-spacing: .3em; text-transform: uppercase; opacity: .8; }
+  .ipx-eko__clock { top: 42cqw; display: flex !important; justify-content: center; gap: 2.4cqw; }
+  .ipx-eko__clock span { width: 15cqw; padding: 1.6cqw 0; border-radius: 2.4cqw; background: rgba(255,255,255,.08); }
+  .ipx-eko__clock b { display: block; font-size: 7.4cqw; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .ipx-eko__clock i { display: block; font-size: 2.8cqw; font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #ff4fa3; }
+  .ipx-eko__clock.is-now { font-size: 6cqw; font-weight: 800; color: #4fd1ff; padding-top: 3cqw; }
+  .ipx-eko__note { top: 61.5cqw; font-size: 3.9cqw; font-weight: 600; color: #4fd1ff; }
+  .ipx-eko__cta { left: 15% !important; right: 15% !important; bottom: 5cqw; padding: 2.6cqw 0; border-radius: 99px; background: #ff4fa3; font-size: 4.4cqw; font-weight: 700; animation: ipx-eko-pulse 1.8s ease-in-out infinite; }
+  .ipx-eko:hover .ipx-eko__cta { background: #ff2f92; }
+  .ipx-eko__spark { width: 14cqw; height: 14cqw; border-radius: 50%; background: radial-gradient(circle, transparent 35%, var(--c) 37%, transparent 40%), conic-gradient(from 0deg, var(--c) 0 3%, transparent 3% 12.5%, var(--c) 12.5% 15.5%, transparent 15.5% 25%, var(--c) 25% 28%, transparent 28% 37.5%, var(--c) 37.5% 40.5%, transparent 40.5% 50%, var(--c) 50% 53%, transparent 53% 62.5%, var(--c) 62.5% 65.5%, transparent 65.5% 75%, var(--c) 75% 78%, transparent 78% 87.5%, var(--c) 87.5% 90.5%, transparent 90.5%); -webkit-mask: radial-gradient(circle, transparent 30%, #000 32%); mask: radial-gradient(circle, transparent 30%, #000 32%); opacity: 0; animation: ipx-eko-burst 3.2s ease-out infinite; }
+  .ipx-eko__spark--a { --c: #4fd1ff; top: 6cqw; left: auto !important; right: 4cqw !important; }
+  .ipx-eko__spark--b { --c: #ff4fa3; top: 8cqw; left: 4cqw !important; right: auto !important; animation-delay: 1.6s; }
+  @keyframes ipx-eko-twinkle { 50% { opacity: .35; } }
+  @keyframes ipx-eko-pulse { 50% { transform: scale(1.04); } }
+  @keyframes ipx-eko-burst { 0% { opacity: 0; transform: scale(.2); } 10% { opacity: 1; } 45% { opacity: 0; transform: scale(1); } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ipx-eko *, .ipx-eko { animation: none !important; } }
+</style>
+<script>
+  (function () {
+    var me = document.currentScript
+    var root = (me && me.parentNode || document).querySelector('.ipx-eko:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    // Festival lights along the top
+    var colours = ['#ffc94a', '#ff4fa3', '#4fd1ff', '#8cff7a'], row = root.querySelector('.ipx-eko__lights'), n = 12
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('i'), u = (i + 0.5) / n
+      b.style.setProperty('--c', colours[i % 4])
+      b.style.setProperty('--y', (Math.sin(u * Math.PI) * 6).toFixed(1) + 'cqw')
+      b.style.setProperty('--d', (i * 0.27 % 1.6).toFixed(2) + 's')
+      row.appendChild(b)
+    }
+
+    // Live countdown to the opening night (Lagos time)
+    var start = new Date('2026-12-27T18:00:00+01:00').getTime()
+    var end = new Date('2026-12-29T00:00:00+01:00').getTime()
+    var clock = root.querySelector('.ipx-eko__clock')
+    var pad = function (v) { return (v < 10 ? '0' : '') + v }
+    function tick() {
+      if (!root.isConnected) return clearInterval(timer)
+      var now = Date.now(), left = Math.max(0, Math.floor((start - now) / 1000))
+      if (now >= start) {
+        clock.className = 'ipx-eko__clock is-now'
+        clock.textContent = now < end ? 'Happening now. Come through!' : 'See you next December!'
+        return clearInterval(timer)
+      }
+      var parts = { d: Math.floor(left / 86400), h: Math.floor(left % 86400 / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 }
+      for (var k in parts) clock.querySelector('[data-u="' + k + '"]').textContent = pad(parts[k])
+    }
+    var timer = setInterval(tick, 1000)
+    tick()
+  })()
+</script>
+</template>
+<template id="js-gidi"><!-- SAMPLE AD (made-up brand) · Sidebar half page 300×600 · Swipeable product carousel with a sale countdown.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". -->
+<div class="ipx-gg">
+  <div class="ipx-gg__top">GIDI GADGETS</div>
+  <p class="ipx-gg__kicker">CHRISTMAS</p>
+  <p class="ipx-gg__big">MEGA SALE</p>
+  <p class="ipx-gg__ends">Ends in <b data-ends>—</b></p>
+  <div class="ipx-gg__card">
+    <button type="button" class="ipx-gg__nav ipx-gg__nav--prev" aria-label="Previous deal">‹</button>
+    <button type="button" class="ipx-gg__nav ipx-gg__nav--next" aria-label="Next deal">›</button>
+    <a class="ipx-gg__slide" href="https://example.com/gidi-gadgets" target="_blank" rel="sponsored noopener"></a>
+  </div>
+  <div class="ipx-gg__dots" role="tablist"></div>
+  <p class="ipx-gg__perk">Free delivery in Lagos &amp; Abuja</p>
+  <p class="ipx-gg__perk ipx-gg__perk--soft">Pay on delivery · 1-year warranty</p>
+  <a class="ipx-gg__cta" href="https://example.com/gidi-gadgets" target="_blank" rel="sponsored noopener">Shop the sale →</a>
+</div>
+<style>
+  .ipx-gg { container-type: inline-size; position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 600; overflow: hidden; border-radius: 6px; background: #fff6ec; color: #1b1b1b; text-align: center; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; display: flex; flex-direction: column; }
+  .ipx-gg p { margin: 0; }
+  .ipx-gg__top { padding: 6.5cqw 0; background: #d7263d; color: #fff; font-size: 7cqw; font-weight: 800; letter-spacing: .1em; }
+  .ipx-gg__kicker { margin-top: 6cqw !important; font-size: 4.6cqw; font-weight: 700; letter-spacing: .35em; color: #d7263d; }
+  .ipx-gg__big { font-size: 13.4cqw; font-weight: 800; line-height: 1.05; }
+  .ipx-gg__ends { margin-top: 1cqw !important; font-size: 4.2cqw; font-weight: 600; color: #d7263d; }
+  .ipx-gg__ends b { font-variant-numeric: tabular-nums; }
+  .ipx-gg__card { position: relative; margin: 4cqw 8cqw 0; height: 85cqw; border: 1px solid #f0e2d2; border-radius: 5cqw; background: #fff; overflow: hidden; }
+  .ipx-gg__slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5cqw; color: inherit; text-decoration: none; animation: ipx-gg-in .45s cubic-bezier(.2,.8,.2,1); }
+  .ipx-gg__slide.is-back { animation-name: ipx-gg-in-back; }
+  .ipx-gg__art { flex: 1; display: grid; place-items: center; width: 100%; }
+  .ipx-gg__art svg { width: 62%; height: auto; max-height: 52cqw; }
+  .ipx-gg__badge { position: absolute; top: 4cqw; right: 4cqw; width: 18cqw; height: 18cqw; border-radius: 50%; display: grid; place-items: center; background: #d7263d; color: #fff; font-size: 5cqw; font-weight: 800; animation: ipx-gg-pop .5s .3s both; }
+  .ipx-gg__name { font-size: 4.8cqw; font-weight: 700; padding: 0 4cqw; }
+  .ipx-gg__prices { margin-top: 2cqw; display: flex; align-items: baseline; gap: 4cqw; }
+  .ipx-gg__was { position: relative; font-size: 4.6cqw; color: #9a9088; }
+  .ipx-gg__was::after { content: ''; position: absolute; left: 0; top: 52%; height: 2px; width: 100%; background: #d7263d; transform-origin: left; animation: ipx-gg-strike .45s .55s both; }
+  .ipx-gg__now { font-size: 7.6cqw; font-weight: 800; color: #d7263d; animation: ipx-gg-fade .4s .85s both; }
+  .ipx-gg__nav { position: absolute; z-index: 2; top: 32%; width: 9cqw; height: 9cqw; border: 0; border-radius: 50%; background: rgba(27,27,27,.06); color: #1b1b1b; font-size: 6cqw; line-height: 1; cursor: pointer; }
+  .ipx-gg__nav:hover { background: rgba(27,27,27,.14); }
+  .ipx-gg__nav--prev { left: 2.5cqw; } .ipx-gg__nav--next { right: 2.5cqw; }
+  .ipx-gg__dots { display: flex; justify-content: center; gap: 2.4cqw; margin: 4cqw 0 3cqw; }
+  .ipx-gg__dots button { width: 2.4cqw; height: 2.4cqw; padding: 0; border: 0; border-radius: 99px; background: #e3d3c2; cursor: pointer; transition: width .3s, background .3s; }
+  .ipx-gg__dots button[aria-selected='true'] { width: 6cqw; background: #d7263d; }
+  .ipx-gg__perk { font-size: 4.3cqw; font-weight: 600; }
+  .ipx-gg__perk--soft { margin-top: .8cqw !important; font-size: 4cqw; font-weight: 500; color: #8a7f75; }
+  .ipx-gg__cta { margin: auto 13cqw 6cqw; padding: 4cqw 0; border-radius: 99px; background: #1b1b1b; color: #fff; font-size: 5.3cqw; font-weight: 700; text-decoration: none; animation: ipx-gg-pulse 1.8s ease-in-out infinite; }
+  .ipx-gg__cta:hover { background: #d7263d; }
+  @keyframes ipx-gg-in { from { opacity: 0; transform: translateX(14%); } }
+  @keyframes ipx-gg-in-back { from { opacity: 0; transform: translateX(-14%); } }
+  @keyframes ipx-gg-pop { from { transform: scale(0) rotate(-30deg); } }
+  @keyframes ipx-gg-strike { from { transform: scaleX(0); } }
+  @keyframes ipx-gg-fade { from { opacity: 0; transform: translateY(30%); } }
+  @keyframes ipx-gg-pulse { 50% { transform: scale(1.035); } }
+  @media (prefers-reduced-motion: reduce) { .ipx-gg *, .ipx-gg *::after { animation: none !important; } }
+</style>
+<script>
+  (function () {
+    var me = document.currentScript
+    var root = (me && me.parentNode || document).querySelector('.ipx-gg:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    var deals = [
+      { name: '5G Smartphone · 256GB', was: '₦450,000', now: '₦299,000', off: '-34%',
+        art: '<svg viewBox="0 0 120 150"><rect x="24" y="5" width="72" height="140" rx="13" fill="#1e1e24"/><rect x="30" y="13" width="60" height="124" rx="8" fill="#3b5bff"/><circle cx="52" cy="55" r="26" fill="#7c93ff"/><circle cx="74" cy="97" r="20" fill="#ff7aa8" opacity=".85"/><rect x="50" y="17" width="20" height="5" rx="2.5" fill="#1e1e24"/></svg>' },
+      { name: 'Wireless earbuds', was: '₦85,000', now: '₦52,000', off: '-39%',
+        art: '<svg viewBox="0 0 120 110"><rect x="8" y="40" width="104" height="66" rx="30" fill="#f4f4f6" stroke="#d9d9e0" stroke-width="2"/><line x1="10" y1="64" x2="110" y2="64" stroke="#d9d9e0" stroke-width="2"/><ellipse cx="34" cy="26" rx="16" ry="22" fill="#fff" stroke="#d9d9e0" stroke-width="2"/><ellipse cx="86" cy="26" rx="16" ry="22" fill="#fff" stroke="#d9d9e0" stroke-width="2"/><circle cx="60" cy="88" r="3" fill="#1f8a4c"/></svg>' },
+      { name: '55-inch 4K Smart TV', was: '₦780,000', now: '₦529,000', off: '-32%',
+        art: '<svg viewBox="0 0 190 135"><rect x="3" y="3" width="184" height="108" rx="6" fill="#1e1e24"/><rect x="9" y="9" width="172" height="96" rx="3" fill="#1f8a4c"/><circle cx="135" cy="41" r="18" fill="#ffb703"/><path d="M9 105 L65 55 L105 85 L135 65 L181 105 Z" fill="#14663a"/><rect x="91" y="111" width="8" height="14" fill="#1e1e24"/><rect x="61" y="123" width="68" height="6" rx="3" fill="#1e1e24"/></svg>' },
+      { name: 'Smart watch · fitness', was: '₦120,000', now: '₦79,500', off: '-34%',
+        art: '<svg viewBox="0 0 100 150"><rect x="32" y="2" width="36" height="40" rx="6" fill="#ff7aa8"/><rect x="32" y="108" width="36" height="40" rx="6" fill="#ff7aa8"/><rect x="18" y="34" width="64" height="82" rx="18" fill="#1e1e24"/><rect x="25" y="41" width="50" height="68" rx="12" fill="#111"/><text x="50" y="80" font-family="Avenir Next, sans-serif" font-size="18" font-weight="800" fill="#8cff7a" text-anchor="middle">10:09</text><rect x="82" y="64" width="5" height="14" rx="2" fill="#1e1e24"/></svg>' },
+    ]
+
+    var slide = root.querySelector('.ipx-gg__slide'), dots = root.querySelector('.ipx-gg__dots'), i = 0, timer
+    deals.forEach(function (d, k) {
+      var b = document.createElement('button')
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', d.name)
+      b.onclick = function () { show(k, k < i); restart() }
+      dots.appendChild(b)
+    })
+    function show(k, back) {
+      i = (k + deals.length) % deals.length
+      var d = deals[i]
+      slide.className = 'ipx-gg__slide' + (back ? ' is-back' : '')
+      void slide.offsetWidth // restart the entrance animation
+      slide.innerHTML = '<span class="ipx-gg__badge">' + d.off + '</span><span class="ipx-gg__art">' + d.art + '</span>' +
+        '<span class="ipx-gg__name">' + d.name + '</span><span class="ipx-gg__prices"><span class="ipx-gg__was">' + d.was + '</span><span class="ipx-gg__now">' + d.now + '</span></span>'
+      Array.prototype.forEach.call(dots.children, function (b, n) { b.setAttribute('aria-selected', String(n === i)) })
+    }
+    function restart() { clearInterval(timer); timer = setInterval(function () { if (!root.isConnected) return clearInterval(timer); show(i + 1) }, 3500) }
+    root.querySelector('.ipx-gg__nav--prev').onclick = function () { show(i - 1, true); restart() }
+    root.querySelector('.ipx-gg__nav--next').onclick = function () { show(i + 1); restart() }
+    root.addEventListener('mouseenter', function () { clearInterval(timer) })
+    root.addEventListener('mouseleave', restart)
+    // Swipe on phones
+    var x0 = null
+    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX }, { passive: true })
+    root.addEventListener('touchend', function (e) {
+      if (x0 === null) return
+      var dx = e.changedTouches[0].clientX - x0; x0 = null
+      if (Math.abs(dx) > 40) { show(dx < 0 ? i + 1 : i - 1, dx > 0); restart() }
+    })
+    show(0); restart()
+
+    // "Ends in" countdown to midnight on 31 December, Lagos time
+    var endsAt = new Date('2027-01-01T00:00:00+01:00').getTime(), ends = root.querySelector('[data-ends]')
+    function tick() {
+      var s = Math.max(0, Math.floor((endsAt - Date.now()) / 1000))
+      if (!s) { ends.parentNode.textContent = 'Sale extended. Shop now'; return clearInterval(t2) }
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60
+      ends.textContent = (d ? d + 'd ' : '') + h + 'h ' + (m < 10 ? '0' : '') + m + 'm ' + (sec < 10 ? '0' : '') + sec + 's'
+      if (!root.isConnected) clearInterval(t2)
+    }
+    var t2 = setInterval(tick, 1000); tick()
+  })()
+</script>
+</template>
+<script>
+  // Inserts ad code the same way the live site does, so its <script> tags run.
+  function mount(el, key) {
+    var tpl = document.getElementById('js-' + key)
+    el.innerHTML = tpl.innerHTML
+    el.querySelectorAll('script').forEach(function (old) {
+      var s = document.createElement('script')
+      s.text = old.text
+      old.replaceWith(s)
+    })
+  }
+  function render(mode) {
+    document.querySelectorAll('.slot').forEach(function (slot) {
+      var body = slot.querySelector('.slot__body'), key = slot.getAttribute('data-js')
+      if (mode === 'js' && key) mount(body, key)
+      else body.innerHTML = '<img src="' + slot.getAttribute('data-gif') + '" alt="Sample advert" />'
+    })
+    document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)) })
+  }
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { render(b.getAttribute('data-mode')) } })
+  var lb = document.querySelector('[data-labels]')
+  lb.onchange = function () { document.body.classList.toggle('hide-labels', !lb.checked) }
+  document.querySelectorAll('[data-js-live]').forEach(function (el) { mount(el, el.getAttribute('data-js-live')) })
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      var code = document.getElementById('js-' + b.getAttribute('data-copy')).innerHTML
+      navigator.clipboard.writeText(code).then(function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy code' }, 1600) })
+    }
+  })
+  render('gif')
+</script>
+</body>
+</html>

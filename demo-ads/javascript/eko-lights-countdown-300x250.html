@@ -1,0 +1,77 @@
+<!-- SAMPLE AD (made-up brand) · Sidebar MPU 300×250 · Live countdown to the festival.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". -->
+<a class="ipx-eko" href="https://example.com/eko-lights" target="_blank" rel="sponsored noopener">
+  <span class="ipx-eko__lights" aria-hidden="true"></span>
+  <span class="ipx-eko__spark ipx-eko__spark--a" aria-hidden="true"></span>
+  <span class="ipx-eko__spark ipx-eko__spark--b" aria-hidden="true"></span>
+  <span class="ipx-eko__title">EKO LIGHTS</span>
+  <span class="ipx-eko__sub">Festival · Lagos · 27–28 Dec</span>
+  <span class="ipx-eko__clock" aria-live="off">
+    <span><b data-u="d">00</b><i>days</i></span>
+    <span><b data-u="h">00</b><i>hrs</i></span>
+    <span><b data-u="m">00</b><i>mins</i></span>
+    <span><b data-u="s">00</b><i>secs</i></span>
+  </span>
+  <span class="ipx-eko__note">20+ artists · food village · fireworks</span>
+  <span class="ipx-eko__cta">Get tickets · from ₦15,000</span>
+</a>
+<style>
+  .ipx-eko { container-type: inline-size; position: relative; display: block; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 250; overflow: hidden; border-radius: 6px; background: #1b0a35; color: #fff; text-align: center; text-decoration: none; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; }
+  .ipx-eko > span { position: absolute; left: 0; right: 0; display: block; }
+  .ipx-eko__lights { top: 2cqw; height: 12cqw; display: flex !important; justify-content: space-around; border-top: 1px solid rgba(255,255,255,.2); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+  .ipx-eko__lights i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--c); box-shadow: 0 0 3cqw var(--c); transform: translateY(var(--y)); animation: ipx-eko-twinkle 1.6s ease-in-out infinite; animation-delay: var(--d); }
+  .ipx-eko__title { top: 19cqw; font-size: 12.5cqw; font-weight: 800; letter-spacing: .02em; color: #ffc94a; line-height: 1; }
+  .ipx-eko__sub { top: 34cqw; font-size: 3.8cqw; letter-spacing: .3em; text-transform: uppercase; opacity: .8; }
+  .ipx-eko__clock { top: 42cqw; display: flex !important; justify-content: center; gap: 2.4cqw; }
+  .ipx-eko__clock span { width: 15cqw; padding: 1.6cqw 0; border-radius: 2.4cqw; background: rgba(255,255,255,.08); }
+  .ipx-eko__clock b { display: block; font-size: 7.4cqw; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .ipx-eko__clock i { display: block; font-size: 2.8cqw; font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #ff4fa3; }
+  .ipx-eko__clock.is-now { font-size: 6cqw; font-weight: 800; color: #4fd1ff; padding-top: 3cqw; }
+  .ipx-eko__note { top: 61.5cqw; font-size: 3.9cqw; font-weight: 600; color: #4fd1ff; }
+  .ipx-eko__cta { left: 15% !important; right: 15% !important; bottom: 5cqw; padding: 2.6cqw 0; border-radius: 99px; background: #ff4fa3; font-size: 4.4cqw; font-weight: 700; animation: ipx-eko-pulse 1.8s ease-in-out infinite; }
+  .ipx-eko:hover .ipx-eko__cta { background: #ff2f92; }
+  .ipx-eko__spark { width: 14cqw; height: 14cqw; border-radius: 50%; background: radial-gradient(circle, transparent 35%, var(--c) 37%, transparent 40%), conic-gradient(from 0deg, var(--c) 0 3%, transparent 3% 12.5%, var(--c) 12.5% 15.5%, transparent 15.5% 25%, var(--c) 25% 28%, transparent 28% 37.5%, var(--c) 37.5% 40.5%, transparent 40.5% 50%, var(--c) 50% 53%, transparent 53% 62.5%, var(--c) 62.5% 65.5%, transparent 65.5% 75%, var(--c) 75% 78%, transparent 78% 87.5%, var(--c) 87.5% 90.5%, transparent 90.5%); -webkit-mask: radial-gradient(circle, transparent 30%, #000 32%); mask: radial-gradient(circle, transparent 30%, #000 32%); opacity: 0; animation: ipx-eko-burst 3.2s ease-out infinite; }
+  .ipx-eko__spark--a { --c: #4fd1ff; top: 6cqw; left: auto !important; right: 4cqw !important; }
+  .ipx-eko__spark--b { --c: #ff4fa3; top: 8cqw; left: 4cqw !important; right: auto !important; animation-delay: 1.6s; }
+  @keyframes ipx-eko-twinkle { 50% { opacity: .35; } }
+  @keyframes ipx-eko-pulse { 50% { transform: scale(1.04); } }
+  @keyframes ipx-eko-burst { 0% { opacity: 0; transform: scale(.2); } 10% { opacity: 1; } 45% { opacity: 0; transform: scale(1); } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ipx-eko *, .ipx-eko { animation: none !important; } }
+</style>
+<script>
+  (function () {
+    var me = document.currentScript
+    var root = (me && me.parentNode || document).querySelector('.ipx-eko:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    // Festival lights along the top
+    var colours = ['#ffc94a', '#ff4fa3', '#4fd1ff', '#8cff7a'], row = root.querySelector('.ipx-eko__lights'), n = 12
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('i'), u = (i + 0.5) / n
+      b.style.setProperty('--c', colours[i % 4])
+      b.style.setProperty('--y', (Math.sin(u * Math.PI) * 6).toFixed(1) + 'cqw')
+      b.style.setProperty('--d', (i * 0.27 % 1.6).toFixed(2) + 's')
+      row.appendChild(b)
+    }
+
+    // Live countdown to the opening night (Lagos time)
+    var start = new Date('2026-12-27T18:00:00+01:00').getTime()
+    var end = new Date('2026-12-29T00:00:00+01:00').getTime()
+    var clock = root.querySelector('.ipx-eko__clock')
+    var pad = function (v) { return (v < 10 ? '0' : '') + v }
+    function tick() {
+      if (!root.isConnected) return clearInterval(timer)
+      var now = Date.now(), left = Math.max(0, Math.floor((start - now) / 1000))
+      if (now >= start) {
+        clock.className = 'ipx-eko__clock is-now'
+        clock.textContent = now < end ? 'Happening now. Come through!' : 'See you next December!'
+        return clearInterval(timer)
+      }
+      var parts = { d: Math.floor(left / 86400), h: Math.floor(left % 86400 / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 }
+      for (var k in parts) clock.querySelector('[data-u="' + k + '"]').textContent = pad(parts[k])
+    }
+    var timer = setInterval(tick, 1000)
+    tick()
+  })()
+</script>

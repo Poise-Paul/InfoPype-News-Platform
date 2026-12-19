@@ -1,0 +1,107 @@
+<!-- SAMPLE AD (made-up brand) · Leaderboard 728×90 · Readers pick their area and see if the service is there.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". -->
+<div class="ipx-lumo"><div class="ipx-lumo__in">
+  <div class="ipx-lumo__brand" aria-hidden="true">
+    <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#c6f432"/><path d="M10 22a12 12 0 0 1 24 0M15 22a7 7 0 0 1 14 0" stroke="#0b1736" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="22" cy="23" r="2.6" fill="#0b1736"/></svg>
+    <span><b>lumo</b><i>FIBRE</i></span>
+  </div>
+  <div class="ipx-lumo__speed" aria-label="100 megabits per second, unlimited"><b data-speed>0</b><i>Mbps</i></div>
+  <div class="ipx-lumo__msg" aria-live="polite">
+    <strong>Fibre from <em>₦18,500</em>/month</strong>
+    <span>Unlimited. Is Lumo on your street?</span>
+  </div>
+  <div class="ipx-lumo__act">
+    <select aria-label="Pick your area">
+      <option value="">Your area</option>
+      <optgroup label="Lagos"><option>Lekki</option><option>Ikoyi</option><option>Victoria Island</option><option>Ajah</option><option>Yaba</option><option>Surulere</option><option>Ikeja</option><option>Ikorodu</option></optgroup>
+      <optgroup label="Abuja"><option>Wuse</option><option>Maitama</option><option>Gwarinpa</option><option>Kubwa</option></optgroup>
+      <optgroup label="Port Harcourt"><option>GRA</option><option>Rumuola</option></optgroup>
+    </select>
+    <a href="https://example.com/lumo-fibre" target="_blank" rel="sponsored noopener">Check →</a>
+  </div>
+</div></div>
+<style>
+  .ipx-lumo { container-type: inline-size; position: relative; width: 100%; max-width: 728px; margin: 0 auto; overflow: hidden; border-radius: 6px; background: #0b1736; color: #fff; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; }
+  .ipx-lumo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(198,244,50,.09) 50%, transparent 60%) 0 0 / 250% 100%; animation: ipx-lumo-sweep 4s linear infinite; pointer-events: none; }
+  .ipx-lumo * { box-sizing: border-box; }
+  .ipx-lumo__in { position: relative; display: flex; align-items: center; gap: 14px; min-height: 90px; padding: 10px 14px; }
+  .ipx-lumo__brand { display: flex; align-items: center; gap: 9px; flex: none; }
+  .ipx-lumo__brand svg { width: 40px; height: 40px; }
+  .ipx-lumo__brand b { display: block; font-size: 24px; font-weight: 800; line-height: 1; }
+  .ipx-lumo__brand i { display: block; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .3em; color: #c6f432; }
+  .ipx-lumo__speed { display: flex; align-items: center; gap: 5px; flex: none; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.15); }
+  .ipx-lumo__speed b { font-size: 32px; font-weight: 800; color: #c6f432; line-height: 1; font-variant-numeric: tabular-nums; min-width: 2.1ch; text-align: right; }
+  .ipx-lumo__speed i { font-style: normal; font-size: 10px; font-weight: 700; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: #b9c3dd; }
+  .ipx-lumo__msg { flex: 1; min-width: 0; }
+  .ipx-lumo__msg strong, .ipx-lumo__msg span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ipx-lumo__msg strong { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+  .ipx-lumo__msg em { font-style: normal; color: #c6f432; }
+  .ipx-lumo__msg span { display: block; margin-top: 3px; font-size: 12.5px; color: #b9c3dd; }
+  .ipx-lumo__msg.is-yes strong { color: #c6f432; } .ipx-lumo__msg.is-soon strong { color: #ffc94a; }
+  .ipx-lumo__msg > * { animation: ipx-lumo-in .35s ease-out; }
+  .ipx-lumo__act { position: relative; z-index: 1; display: flex; flex: none; border-radius: 99px; background: #fff; padding: 3px; }
+  .ipx-lumo__act select { appearance: auto; border: 0; background: transparent; color: #0b1736; font-family: inherit; font-size: 13px; font-weight: 600; padding: 0 4px 0 10px; max-width: 118px; cursor: pointer; outline-offset: 2px; }
+  .ipx-lumo__act a { padding: 9px 15px; border-radius: 99px; background: #c6f432; color: #0b1736; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ipx-lumo__act a:hover { background: #d8ff55; }
+  .ipx-lumo.is-picked .ipx-lumo__act a { animation: ipx-lumo-pulse 1.4s ease-in-out 3; }
+  @container (max-width: 640px) { .ipx-lumo__speed { display: none; } }
+  @container (max-width: 520px) {
+    .ipx-lumo__in { flex-wrap: wrap; gap: 10px 12px; padding: 12px; }
+    .ipx-lumo__msg { flex-basis: 0; }
+    .ipx-lumo__msg strong, .ipx-lumo__msg span { white-space: normal; }
+    .ipx-lumo__msg strong { font-size: 14.5px; } .ipx-lumo__msg span { font-size: 12px; }
+    .ipx-lumo__brand svg { width: 34px; height: 34px; } .ipx-lumo__brand b { font-size: 21px; }
+    .ipx-lumo__act { flex-basis: 100%; justify-content: space-between; }
+    .ipx-lumo__act select { max-width: none; flex: 1; }
+  }
+  @keyframes ipx-lumo-sweep { to { background-position: -250% 0; } }
+  @keyframes ipx-lumo-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes ipx-lumo-pulse { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .ipx-lumo *, .ipx-lumo::before { animation: none !important; } }
+</style>
+<script>
+  (function () {
+    var me = document.currentScript
+    var root = (me && me.parentNode || document).querySelector('.ipx-lumo:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    // Count the speed up to 100 the first time the ad scrolls into view
+    var speed = root.querySelector('[data-speed]')
+    function countUp() {
+      var t0 = performance.now()
+      ;(function step(now) {
+        var p = Math.min(1, (now - t0) / 1400)
+        speed.textContent = Math.round(100 * (1 - Math.pow(1 - p, 3)))
+        if (p < 1) requestAnimationFrame(step)
+      })(t0)
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); countUp() } }, { threshold: 0.5 })
+      io.observe(root)
+    } else countUp()
+
+    // Area checker (sample data)
+    var soon = { Ikorodu: 'February', Kubwa: 'March', Rumuola: 'February' }
+    var msg = root.querySelector('.ipx-lumo__msg'), select = root.querySelector('select'), link = root.querySelector('.ipx-lumo__act a')
+    select.addEventListener('change', function () {
+      var area = select.value
+      root.classList.toggle('is-picked', !!area)
+      if (!area) {
+        msg.className = 'ipx-lumo__msg'
+        msg.innerHTML = '<strong>Fibre from <em>₦18,500</em>/month</strong><span>Unlimited. Is Lumo on your street?</span>'
+        link.textContent = 'Check →'
+        return
+      }
+      if (soon[area]) {
+        msg.className = 'ipx-lumo__msg is-soon'
+        msg.innerHTML = '<strong>' + area + ': coming in ' + soon[area] + '</strong><span>Join the waitlist, first month free</span>'
+        link.textContent = 'Join waitlist →'
+      } else {
+        msg.className = 'ipx-lumo__msg is-yes'
+        msg.innerHTML = '<strong>Live in ' + area + ' ✓</strong><span>Free install in 48 hours, no data caps</span>'
+        link.textContent = 'Book install →'
+      }
+    })
+  })()
+</script>

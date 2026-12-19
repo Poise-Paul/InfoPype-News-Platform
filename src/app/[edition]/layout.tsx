@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
+import { AdPreviewBar } from '@/components/AdPreviewBar'
 import { LocalEditionPrompt } from '@/components/LocalEditionPrompt'
 import { MobileTabBar } from '@/components/MobileTabBar'
 import { NavigationProgress } from '@/components/NavigationProgress'
@@ -82,6 +83,10 @@ export default function EditionLayout({ children, params }: LayoutProps<'/[editi
       <main className="flex-1">{children}</main>
       <SiteFooter edition={edition} />
       <MobileTabBar />
+      {/* Reads the current path, so it waits in its own Suspense like the other per-page parts. */}
+      <Suspense>
+        <AdPreviewBar />
+      </Suspense>
       <Suspense>
         <LocalPrompt edition={edition} />
       </Suspense>

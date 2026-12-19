@@ -94,8 +94,8 @@ async function HomeContent({ params }: Pick<PageProps<'/[edition]'>, 'params'>) 
         </div>
       )}
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
-        <AdSlot placement="home-leaderboard" className="mt-6" />
-        <AdSlot placement="mobile-banner" className="mt-4 md:hidden" />
+        <AdSlot placement="home-leaderboard" only="computers" className="mt-6" />
+        <AdSlot placement="mobile-banner" only="phones" className="mt-4" />
 
         {/* Trending News · Top Stories · sidebar */}
         <section className="mt-8 grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)_250px] xl:grid-cols-[270px_minmax(0,1fr)_270px]">
@@ -111,7 +111,8 @@ async function HomeContent({ params }: Pick<PageProps<'/[edition]'>, 'params'>) 
           <div className="order-1 lg:order-2">
             <BlockTitle title="Top Stories" />
             <LeadStory story={lead} />
-            <AdSlot placement="home-under-lead" className="mt-6" />
+            <AdSlot placement="home-under-lead" only="computers" className="mt-6" />
+            <AdSlot placement="mobile-in-feed" only="phones" className="mt-6" />
           </div>
 
           <aside className="order-3 space-y-6">
@@ -142,7 +143,7 @@ async function HomeContent({ params }: Pick<PageProps<'/[edition]'>, 'params'>) 
           </section>
         )}
 
-        <AdSlot placement="home-mid" className="mt-14" />
+        <AdSlot placement="home-mid" only="computers" className="mt-14" />
 
         {/* Section features + Un-Confirmed */}
         {(features.length > 0 || unconfirmed) && (
@@ -176,7 +177,7 @@ async function HomeContent({ params }: Pick<PageProps<'/[edition]'>, 'params'>) 
                   </ul>
                 </section>
               )}
-              <AdSlot placement="sidebar-half-page" />
+              <AdSlot placement="sidebar-half-page" only="computers" />
             </aside>
           </div>
         )}

@@ -3,7 +3,7 @@ import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
 
 import { HUB } from './editions'
-import type { Edition, Media, Navigation, Paged, Section, SiteSettings, Story, StoryCard } from './types'
+import type { Edition, LexicalNode, Media, Navigation, Paged, Section, SiteSettings, Story, StoryCard } from './types'
 
 /**
  * Everything the site reads from the InfoPype admin goes through here.
@@ -11,7 +11,7 @@ import type { Edition, Media, Navigation, Paged, Section, SiteSettings, Story, S
  * Each read is cached ('use cache') and tagged with the same tags the admin sends to
  * /api/revalidate when content changes, so a save in the admin refreshes exactly the
  * pages that show that content:
- *   posts · breaking · trending · top-stories · post:<slug> · layout · settings · ads
+ *   posts · breaking · trending · top-stories · post:<slug> · layout · settings · ads · pages · page:<slug>
  * cacheLife('hours') is only a safety net in case a refresh message is ever missed.
  */
 
@@ -164,6 +164,34 @@ export async function getNavigation(): Promise<Navigation> {
   cacheTag('layout')
   cacheLife('hours')
   return cms<Navigation>('/navigation')
+}
+
+/** A fixed page from the admin's Pages (About us, Privacy…). Only published pages are visible. */
+export type InfoPage = {
+  title: string
+  slug: string
+  intro: string | null
+  content: { root: LexicalNode } | null
+  updatedAt: string
+}
+export type PageLink = { title: string; slug: string; footer: 'infopype' | 'legal' | 'none' }
+
+/** Published pages for the footer, in their chosen order. */
+export async function getPageLinks(): Promise<PageLink[]> {
+  'use cache'
+  cacheTag('pages')
+  cacheLife('hours')
+  const res = await cms<{ docs: AnyDoc[] }>(`/pages?${qs({ 'where[status][equals]': 'published', sort: 'order', limit: 50, depth: 0, 'select[title]': 'true', 'select[slug]': 'true', 'select[footer]': 'true' })}`)
+  return res.docs.map((d) => ({ title: d.title, slug: d.slug, footer: d.footer ?? 'none' }))
+}
+
+export async function getPage(slug: string): Promise<InfoPage | null> {
+  'use cache'
+  cacheTag('pages', `page:${slug}`)
+  cacheLife('hours')
+  const res = await cms<{ docs: AnyDoc[] }>(`/pages?${qs({ 'where[slug][equals]': slug, 'where[status][equals]': 'published', limit: 1, depth: 0 })}`)
+  const d = res.docs[0]
+  return d ? { title: d.title, slug: d.slug, intro: d.intro ?? null, content: d.content ?? null, updatedAt: d.updatedAt } : null
 }
 
 export async function getSection(slug: string): Promise<Section | null> {

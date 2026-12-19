@@ -95,7 +95,6 @@ async function StoryPageContent(props: PageProps<'/[edition]/[section]/[slug]'>)
   const trendingNow = (trending.length ? trending : breaking).filter((s) => s.id !== story.id).slice(0, 5)
 
   const words = plainText(story.content?.root).split(/\s+/).filter(Boolean).length
-  const paragraphs = story.content?.root.children?.length ?? 0
   const hero = story.featuredImage
   const heroSrc = hero?.sizes.hero || hero?.sizes.card || hero?.url
   const url = canonical
@@ -217,8 +216,8 @@ async function StoryPageContent(props: PageProps<'/[edition]/[section]/[slug]'>)
             <RichText
               content={story.content}
               inserts={{
+                0: <AdSlot placement="article-inline" only="phones" className="my-2" />,
                 1: <AdSlot placement="text-link" />,
-                [Math.max(2, Math.ceil(paragraphs * 0.6))]: <AdSlot placement="article-inline" className="my-2" />,
               }}
             />
           </div>
@@ -235,17 +234,17 @@ async function StoryPageContent(props: PageProps<'/[edition]/[section]/[slug]'>)
             </ul>
           )}
 
-          <AdSlot placement="article-bottom" className="mt-10" />
+          <AdSlot placement="article-bottom" only="computers" className="mt-10" />
 
           <Reactions slug={story.slug} />
           <Comments slug={story.slug} />
         </article>
 
         <aside className="space-y-6">
-          <AdSlot placement="sidebar-mpu" />
+          <AdSlot placement="sidebar-mpu" only="wide" />
           <TrendingCard stories={trendingNow} />
           <div className="sticky top-20">
-            <AdSlot placement="sidebar-half-page" />
+            <AdSlot placement="sidebar-half-page" only="wide" />
           </div>
         </aside>
       </div>

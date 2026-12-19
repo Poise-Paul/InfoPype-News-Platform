@@ -14,26 +14,35 @@ type Ad = {
 
 const SIZES: Record<string, string> = {
   'home-leaderboard': 'max-w-[728px] min-h-[90px]',
-  'home-mid': 'max-w-[728px] min-h-[90px]',
+  'mobile-banner': 'max-w-[320px] min-h-[100px]',
   'home-under-lead': 'max-w-[728px] min-h-[90px]',
+  'mobile-in-feed': 'max-w-[300px] min-h-[250px]',
+  'home-mid': 'max-w-[728px] min-h-[90px]',
   'sidebar-mpu': 'max-w-[300px] min-h-[250px]',
   'sidebar-half-page': 'max-w-[300px] min-h-[600px]',
-  'article-inline': 'max-w-[300px] min-h-[250px]',
-  'article-bottom': 'max-w-[728px] min-h-[90px]',
-  'mobile-banner': 'max-w-[320px] min-h-[100px]',
+  'article-inline': 'max-w-[320px] min-h-[100px]',
+  'article-bottom': 'max-w-[728px] min-h-[250px]',
+  'section-in-feed': 'max-w-[728px] min-h-[90px]',
   'text-link': '',
 }
+
+/** Screen sizes a placement is for: phones (under 768px), computers (768px+, tablets too) or wide (1024px+, where the sidebar shows). */
+type Only = 'phones' | 'computers' | 'wide'
+const MEDIA: Record<Only, string> = { phones: '(max-width: 767.98px)', computers: '(min-width: 768px)', wide: '(min-width: 1024px)' }
+const SHOW: Record<Only, string> = { phones: 'md:hidden', computers: 'hidden md:block', wide: 'hidden lg:block' }
 
 /**
  * An ad placement managed in the admin's Ad Manager. Fetched in the browser so every page view
  * gets its own pick (and impression count) while the page itself stays cached.
- * Shows nothing at all when no ad is live for the placement.
+ * Shows nothing at all when no ad is live for the placement. With `only`, it isn't even fetched on other
+ * screen sizes, so advertisers are never charged a view for an ad that was hidden.
  */
-export function AdSlot({ placement, className = '' }: { placement: string; className?: string }) {
+export function AdSlot({ placement, className = '', only }: { placement: string; className?: string; only?: Only }) {
   const [ad, setAd] = useState<Ad | null>(null)
   const codeRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (only && !window.matchMedia(MEDIA[only]).matches) return
     let alive = true
     fetch(`/api/ad/${placement}`)
       .then((r) => r.json())
@@ -42,7 +51,7 @@ export function AdSlot({ placement, className = '' }: { placement: string; class
     return () => {
       alive = false
     }
-  }, [placement])
+  }, [placement, only])
 
   // Third-party ad code (e.g. AdSense) has to run its <script> tags, which innerHTML alone won't do.
   useEffect(() => {
@@ -58,6 +67,7 @@ export function AdSlot({ placement, className = '' }: { placement: string; class
   }, [ad])
 
   if (!ad) return null
+  if (only) className = `${SHOW[only]} ${className}`
 
   // Sponsored text link: one line in the story, as in the Figma ("SPONSORED  Move to the island… →").
   if (placement === 'text-link' && ad.headline && ad.clickUrl) {

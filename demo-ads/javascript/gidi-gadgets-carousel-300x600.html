@@ -1,0 +1,115 @@
+<!-- SAMPLE AD (made-up brand) · Sidebar half page 300×600 · Swipeable product carousel with a sale countdown.
+     Ad Manager → Ad type "JavaScript / HTML tag" → paste everything into "Ad code". -->
+<div class="ipx-gg">
+  <div class="ipx-gg__top">GIDI GADGETS</div>
+  <p class="ipx-gg__kicker">CHRISTMAS</p>
+  <p class="ipx-gg__big">MEGA SALE</p>
+  <p class="ipx-gg__ends">Ends in <b data-ends>—</b></p>
+  <div class="ipx-gg__card">
+    <button type="button" class="ipx-gg__nav ipx-gg__nav--prev" aria-label="Previous deal">‹</button>
+    <button type="button" class="ipx-gg__nav ipx-gg__nav--next" aria-label="Next deal">›</button>
+    <a class="ipx-gg__slide" href="https://example.com/gidi-gadgets" target="_blank" rel="sponsored noopener"></a>
+  </div>
+  <div class="ipx-gg__dots" role="tablist"></div>
+  <p class="ipx-gg__perk">Free delivery in Lagos &amp; Abuja</p>
+  <p class="ipx-gg__perk ipx-gg__perk--soft">Pay on delivery · 1-year warranty</p>
+  <a class="ipx-gg__cta" href="https://example.com/gidi-gadgets" target="_blank" rel="sponsored noopener">Shop the sale →</a>
+</div>
+<style>
+  .ipx-gg { container-type: inline-size; position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 300 / 600; overflow: hidden; border-radius: 6px; background: #fff6ec; color: #1b1b1b; text-align: center; font-family: 'Avenir Next', 'Segoe UI', Roboto, system-ui, sans-serif; display: flex; flex-direction: column; }
+  .ipx-gg p { margin: 0; }
+  .ipx-gg__top { padding: 6.5cqw 0; background: #d7263d; color: #fff; font-size: 7cqw; font-weight: 800; letter-spacing: .1em; }
+  .ipx-gg__kicker { margin-top: 6cqw !important; font-size: 4.6cqw; font-weight: 700; letter-spacing: .35em; color: #d7263d; }
+  .ipx-gg__big { font-size: 13.4cqw; font-weight: 800; line-height: 1.05; }
+  .ipx-gg__ends { margin-top: 1cqw !important; font-size: 4.2cqw; font-weight: 600; color: #d7263d; }
+  .ipx-gg__ends b { font-variant-numeric: tabular-nums; }
+  .ipx-gg__card { position: relative; margin: 4cqw 8cqw 0; height: 85cqw; border: 1px solid #f0e2d2; border-radius: 5cqw; background: #fff; overflow: hidden; }
+  .ipx-gg__slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5cqw; color: inherit; text-decoration: none; animation: ipx-gg-in .45s cubic-bezier(.2,.8,.2,1); }
+  .ipx-gg__slide.is-back { animation-name: ipx-gg-in-back; }
+  .ipx-gg__art { flex: 1; display: grid; place-items: center; width: 100%; }
+  .ipx-gg__art svg { width: 62%; height: auto; max-height: 52cqw; }
+  .ipx-gg__badge { position: absolute; top: 4cqw; right: 4cqw; width: 18cqw; height: 18cqw; border-radius: 50%; display: grid; place-items: center; background: #d7263d; color: #fff; font-size: 5cqw; font-weight: 800; animation: ipx-gg-pop .5s .3s both; }
+  .ipx-gg__name { font-size: 4.8cqw; font-weight: 700; padding: 0 4cqw; }
+  .ipx-gg__prices { margin-top: 2cqw; display: flex; align-items: baseline; gap: 4cqw; }
+  .ipx-gg__was { position: relative; font-size: 4.6cqw; color: #9a9088; }
+  .ipx-gg__was::after { content: ''; position: absolute; left: 0; top: 52%; height: 2px; width: 100%; background: #d7263d; transform-origin: left; animation: ipx-gg-strike .45s .55s both; }
+  .ipx-gg__now { font-size: 7.6cqw; font-weight: 800; color: #d7263d; animation: ipx-gg-fade .4s .85s both; }
+  .ipx-gg__nav { position: absolute; z-index: 2; top: 32%; width: 9cqw; height: 9cqw; border: 0; border-radius: 50%; background: rgba(27,27,27,.06); color: #1b1b1b; font-size: 6cqw; line-height: 1; cursor: pointer; }
+  .ipx-gg__nav:hover { background: rgba(27,27,27,.14); }
+  .ipx-gg__nav--prev { left: 2.5cqw; } .ipx-gg__nav--next { right: 2.5cqw; }
+  .ipx-gg__dots { display: flex; justify-content: center; gap: 2.4cqw; margin: 4cqw 0 3cqw; }
+  .ipx-gg__dots button { width: 2.4cqw; height: 2.4cqw; padding: 0; border: 0; border-radius: 99px; background: #e3d3c2; cursor: pointer; transition: width .3s, background .3s; }
+  .ipx-gg__dots button[aria-selected='true'] { width: 6cqw; background: #d7263d; }
+  .ipx-gg__perk { font-size: 4.3cqw; font-weight: 600; }
+  .ipx-gg__perk--soft { margin-top: .8cqw !important; font-size: 4cqw; font-weight: 500; color: #8a7f75; }
+  .ipx-gg__cta { margin: auto 13cqw 6cqw; padding: 4cqw 0; border-radius: 99px; background: #1b1b1b; color: #fff; font-size: 5.3cqw; font-weight: 700; text-decoration: none; animation: ipx-gg-pulse 1.8s ease-in-out infinite; }
+  .ipx-gg__cta:hover { background: #d7263d; }
+  @keyframes ipx-gg-in { from { opacity: 0; transform: translateX(14%); } }
+  @keyframes ipx-gg-in-back { from { opacity: 0; transform: translateX(-14%); } }
+  @keyframes ipx-gg-pop { from { transform: scale(0) rotate(-30deg); } }
+  @keyframes ipx-gg-strike { from { transform: scaleX(0); } }
+  @keyframes ipx-gg-fade { from { opacity: 0; transform: translateY(30%); } }
+  @keyframes ipx-gg-pulse { 50% { transform: scale(1.035); } }
+  @media (prefers-reduced-motion: reduce) { .ipx-gg *, .ipx-gg *::after { animation: none !important; } }
+</style>
+<script>
+  (function () {
+    var me = document.currentScript
+    var root = (me && me.parentNode || document).querySelector('.ipx-gg:not([data-ready])')
+    if (!root) return
+    root.setAttribute('data-ready', '')
+
+    var deals = [
+      { name: '5G Smartphone · 256GB', was: '₦450,000', now: '₦299,000', off: '-34%',
+        art: '<svg viewBox="0 0 120 150"><rect x="24" y="5" width="72" height="140" rx="13" fill="#1e1e24"/><rect x="30" y="13" width="60" height="124" rx="8" fill="#3b5bff"/><circle cx="52" cy="55" r="26" fill="#7c93ff"/><circle cx="74" cy="97" r="20" fill="#ff7aa8" opacity=".85"/><rect x="50" y="17" width="20" height="5" rx="2.5" fill="#1e1e24"/></svg>' },
+      { name: 'Wireless earbuds', was: '₦85,000', now: '₦52,000', off: '-39%',
+        art: '<svg viewBox="0 0 120 110"><rect x="8" y="40" width="104" height="66" rx="30" fill="#f4f4f6" stroke="#d9d9e0" stroke-width="2"/><line x1="10" y1="64" x2="110" y2="64" stroke="#d9d9e0" stroke-width="2"/><ellipse cx="34" cy="26" rx="16" ry="22" fill="#fff" stroke="#d9d9e0" stroke-width="2"/><ellipse cx="86" cy="26" rx="16" ry="22" fill="#fff" stroke="#d9d9e0" stroke-width="2"/><circle cx="60" cy="88" r="3" fill="#1f8a4c"/></svg>' },
+      { name: '55-inch 4K Smart TV', was: '₦780,000', now: '₦529,000', off: '-32%',
+        art: '<svg viewBox="0 0 190 135"><rect x="3" y="3" width="184" height="108" rx="6" fill="#1e1e24"/><rect x="9" y="9" width="172" height="96" rx="3" fill="#1f8a4c"/><circle cx="135" cy="41" r="18" fill="#ffb703"/><path d="M9 105 L65 55 L105 85 L135 65 L181 105 Z" fill="#14663a"/><rect x="91" y="111" width="8" height="14" fill="#1e1e24"/><rect x="61" y="123" width="68" height="6" rx="3" fill="#1e1e24"/></svg>' },
+      { name: 'Smart watch · fitness', was: '₦120,000', now: '₦79,500', off: '-34%',
+        art: '<svg viewBox="0 0 100 150"><rect x="32" y="2" width="36" height="40" rx="6" fill="#ff7aa8"/><rect x="32" y="108" width="36" height="40" rx="6" fill="#ff7aa8"/><rect x="18" y="34" width="64" height="82" rx="18" fill="#1e1e24"/><rect x="25" y="41" width="50" height="68" rx="12" fill="#111"/><text x="50" y="80" font-family="Avenir Next, sans-serif" font-size="18" font-weight="800" fill="#8cff7a" text-anchor="middle">10:09</text><rect x="82" y="64" width="5" height="14" rx="2" fill="#1e1e24"/></svg>' },
+    ]
+
+    var slide = root.querySelector('.ipx-gg__slide'), dots = root.querySelector('.ipx-gg__dots'), i = 0, timer
+    deals.forEach(function (d, k) {
+      var b = document.createElement('button')
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', d.name)
+      b.onclick = function () { show(k, k < i); restart() }
+      dots.appendChild(b)
+    })
+    function show(k, back) {
+      i = (k + deals.length) % deals.length
+      var d = deals[i]
+      slide.className = 'ipx-gg__slide' + (back ? ' is-back' : '')
+      void slide.offsetWidth // restart the entrance animation
+      slide.innerHTML = '<span class="ipx-gg__badge">' + d.off + '</span><span class="ipx-gg__art">' + d.art + '</span>' +
+        '<span class="ipx-gg__name">' + d.name + '</span><span class="ipx-gg__prices"><span class="ipx-gg__was">' + d.was + '</span><span class="ipx-gg__now">' + d.now + '</span></span>'
+      Array.prototype.forEach.call(dots.children, function (b, n) { b.setAttribute('aria-selected', String(n === i)) })
+    }
+    function restart() { clearInterval(timer); timer = setInterval(function () { if (!root.isConnected) return clearInterval(timer); show(i + 1) }, 3500) }
+    root.querySelector('.ipx-gg__nav--prev').onclick = function () { show(i - 1, true); restart() }
+    root.querySelector('.ipx-gg__nav--next').onclick = function () { show(i + 1); restart() }
+    root.addEventListener('mouseenter', function () { clearInterval(timer) })
+    root.addEventListener('mouseleave', restart)
+    // Swipe on phones
+    var x0 = null
+    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX }, { passive: true })
+    root.addEventListener('touchend', function (e) {
+      if (x0 === null) return
+      var dx = e.changedTouches[0].clientX - x0; x0 = null
+      if (Math.abs(dx) > 40) { show(dx < 0 ? i + 1 : i - 1, dx > 0); restart() }
+    })
+    show(0); restart()
+
+    // "Ends in" countdown to midnight on 31 December, Lagos time
+    var endsAt = new Date('2027-01-01T00:00:00+01:00').getTime(), ends = root.querySelector('[data-ends]')
+    function tick() {
+      var s = Math.max(0, Math.floor((endsAt - Date.now()) / 1000))
+      if (!s) { ends.parentNode.textContent = 'Sale extended. Shop now'; return clearInterval(t2) }
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60
+      ends.textContent = (d ? d + 'd ' : '') + h + 'h ' + (m < 10 ? '0' : '') + m + 'm ' + (sec < 10 ? '0' : '') + sec + 's'
+      if (!root.isConnected) clearInterval(t2)
+    }
+    var t2 = setInterval(tick, 1000); tick()
+  })()
+</script>

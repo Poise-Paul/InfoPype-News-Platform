@@ -43,6 +43,7 @@ export async function StoryGrid({
                 ))}
               </div>
             )}
+            <AdSlot placement="section-in-feed" className="mt-10" />
             {moreHref && (list.page < list.totalPages || list.page > 1) && (
               <div className="mt-10 flex justify-center gap-3">
                 {list.page > 1 && (
