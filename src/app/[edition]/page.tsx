@@ -110,11 +110,17 @@ async function HomeContent({
     <div>
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <AdSlot
+          section="home"
           placement="home-leaderboard"
           only="computers"
           className="mt-6"
         />
-        <AdSlot placement="mobile-banner" only="phones" className="mt-4" />
+        <AdSlot
+          section="home"
+          placement="mobile-banner"
+          only="phones"
+          className="mt-4"
+        />
 
         {/* Breaking Stories · News of the day · sidebar (300px on wide screens, as in the Figma, so the 300×250 box fits) */}
         <section className="mt-8 grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)_250px] xl:grid-cols-[270px_minmax(0,1fr)_300px]">
@@ -144,17 +150,23 @@ async function HomeContent({
             <BlockTitle title="News of the day" />
             <LeadStory story={lead} />
             <AdSlot
+              section="home"
               placement="home-under-lead"
               only="computers"
               className="mt-6"
             />
             {/* Video ads (560×300): skippable, several take turns */}
-            <AdSlot placement="home-video" className="mt-6" />
-            <AdSlot placement="mobile-in-feed" only="phones" className="mt-6" />
+            <AdSlot section="home" placement="home-video" className="mt-6" />
+            <AdSlot
+              section="home"
+              placement="mobile-in-feed"
+              only="phones"
+              className="mt-6"
+            />
           </div>
 
           <aside className="order-3 space-y-6">
-            <AdSlot placement="sidebar-mpu" />
+            <AdSlot section="home" placement="sidebar-mpu" />
             {mostRead.length > 0 && (
               <section className="rounded-md border border-line bg-white p-4">
                 <h2 className="title-rule font-serif text-[19px] font-bold">
@@ -191,7 +203,12 @@ async function HomeContent({
           </section>
         )}
 
-        <AdSlot placement="home-mid" only="computers" className="mt-14" />
+        <AdSlot
+          section="home"
+          placement="home-mid"
+          only="computers"
+          className="mt-14"
+        />
 
         {/* Section features + Technology */}
         {(features.length > 0 || side) && (
@@ -233,7 +250,11 @@ async function HomeContent({
               )}
               {/* 300×600 under the Technology list; it stays in view while the sections scroll past */}
               <div className="sticky top-20">
-                <AdSlot placement="home-lower-mpu" only="computers" />
+                <AdSlot
+                  section="home"
+                  placement="home-lower-mpu"
+                  only="computers"
+                />
               </div>
             </aside>
           </div>
@@ -296,6 +317,7 @@ async function HomeContent({
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <AdSlot
+          section="home"
           placement="home-lower-banner"
           only="computers"
           className="mt-12"

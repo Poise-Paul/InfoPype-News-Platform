@@ -9,7 +9,7 @@ import {
 } from "@/lib/cms";
 import { storyHref } from "@/lib/links";
 
-import { AdSlot } from "./AdSlot";
+import { HeaderTextAd } from "./HeaderTextAd";
 import { EditionSwitcher } from "./EditionSwitcher";
 import { LocalClock } from "./LocalClock";
 import { Menu, Search } from "./icons";
@@ -168,7 +168,9 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
 
       <NavBar main={nav.main} more={nav.more} />
       {/* Text ads under the menu on every page, a different brand each turn */}
-      <AdSlot placement="home-text-strip" />
+      <Suspense fallback={null}>
+        <HeaderTextAd />
+      </Suspense>
     </header>
   );
 }
