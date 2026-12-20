@@ -1,6 +1,8 @@
-/** An ad as the admin's /api/ads/rotation/:placement sends it (see the Ad Manager). */
+/** One material of an advert, as the admin's /api/ads/rotation/:placement sends it (see the Ad Manager). */
 export type Ad = {
   id: number;
+  /** Which of the advert's materials (creatives) this is. */
+  materialId?: string;
   type: "banner" | "javascript" | "text" | "video" | string;
   displayType?: "normal" | "priority" | "premium" | string;
   advertiser?: string | null;

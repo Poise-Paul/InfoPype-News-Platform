@@ -1,6 +1,6 @@
 import { previewStyle } from "@/lib/adPreview";
 
-/** Counts one view of an ad (sent once per ad per page view, when it is actually on screen). */
+/** Counts one view of an advert's material (once per material per page view, when it is actually on screen). */
 export async function POST(
   req: Request,
   ctx: RouteContext<"/api/ad-seen/[id]">,
@@ -13,7 +13,9 @@ export async function POST(
     /\/$/,
     "",
   );
-  await fetch(`${cms}/api/ads/seen/${id}`, {
+  const m = new URL(req.url).searchParams.get("m");
+  const material = m && /^[\w-]{1,64}$/.test(m) ? `?m=${m}` : "";
+  await fetch(`${cms}/api/ads/seen/${id}${material}`, {
     method: "POST",
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),

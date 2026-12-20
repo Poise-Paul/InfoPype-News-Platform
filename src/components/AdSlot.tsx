@@ -60,8 +60,8 @@ export function AdSlot({
   const [turn, setTurn] = useState(0);
   const [visible, setVisible] = useState(false);
   const boxRef = useRef<HTMLElement>(null);
-  // Ads already counted on this page view: each is counted once, however many turns it gets.
-  const counted = useRef(new Set<number>());
+  // Materials already counted on this page view: each is counted once, however many turns it gets.
+  const counted = useRef(new Set<string>());
 
   useEffect(() => {
     if (only && !window.matchMedia(MEDIA[only]).matches) return;
@@ -109,9 +109,13 @@ export function AdSlot({
   // Count the ad on screen (once per page view), then move to the next turn when its time is up.
   useEffect(() => {
     if (!visible || !current) return;
-    if (current.id > 0 && !counted.current.has(current.id)) {
-      counted.current.add(current.id);
-      fetch(`/api/ad-seen/${current.id}`, {
+    const k = adKey(current);
+    if (current.id > 0 && !counted.current.has(k)) {
+      counted.current.add(k);
+      const m = current.materialId
+        ? `?m=${encodeURIComponent(current.materialId)}`
+        : "";
+      fetch(`/api/ad-seen/${current.id}${m}`, {
         method: "POST",
         keepalive: true,
       }).catch(() => {});
@@ -128,7 +132,9 @@ export function AdSlot({
   if (only) className = `${SHOW[only]} ${className}`;
   // Third-party tags run their scripts once, so they stay mounted (hidden) between turns.
   const tags = rotation.ads.filter((a) => a.code);
-  const body = (ad: Ad) => <AdBody key={ad.id} ad={ad} placement={placement} />;
+  const body = (ad: Ad) => (
+    <AdBody key={adKey(ad)} ad={ad} placement={placement} />
+  );
 
   // Homepage strip under the menu: one line of text, a different brand each turn.
   if (placement === "home-text-strip") {
@@ -172,12 +178,12 @@ export function AdSlot({
         Advertisement
       </p>
       {tags.map((ad) => (
-        <div key={ad.id} hidden={ad !== current} className="ad-turn">
+        <div key={adKey(ad)} hidden={ad !== current} className="ad-turn">
           <AdCode code={ad.code!} />
         </div>
       ))}
       {!current.code && (
-        <div key={current.id} className="ad-turn">
+        <div key={adKey(current)} className="ad-turn">
           {body(current)}
         </div>
       )}
@@ -185,7 +191,10 @@ export function AdSlot({
   );
 }
 
-/** One ad, drawn for the kind of space it is in. Keyed by ad id, so each new turn fades in. */
+/** An advert can have several materials in one space: each is its own turn. */
+const adKey = (ad: Ad) => `${ad.id}:${ad.materialId ?? ""}`;
+
+/** One ad, drawn for the kind of space it is in. Keyed by advert + material, so each new turn fades in. */
 function AdBody({ ad, placement }: { ad: Ad; placement: string }) {
   if (placement === "home-text-strip") {
     if (!ad.headline || !ad.clickUrl) return null;
