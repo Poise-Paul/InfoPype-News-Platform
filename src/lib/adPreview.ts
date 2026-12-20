@@ -68,15 +68,7 @@ const SAMPLES: Record<string, Sample[]> = {
     EKO_728,
     JOLLOF_728,
   ],
-  "mobile-banner": [
-    {
-      gif: "jollof-rush-phone.gif",
-      w: 320,
-      h: 100,
-      alt: "Jollof Rush: party jollof in 30 minutes",
-      url: "https://example.com/jollof-rush",
-    },
-  ],
+  "mobile-banner": [JOLLOF_BOX],
   "home-under-lead": [
     {
       gif: "jollof-rush-card.gif",
@@ -96,7 +88,15 @@ const SAMPLES: Record<string, Sample[]> = {
       url: "https://example.com/eko-lights",
     },
   ],
-  "home-lower-mpu": [JOLLOF_BOX, EKO_BOX],
+  "home-lower-mpu": [
+    {
+      gif: "gidi-gadgets-tall.gif",
+      w: 300,
+      h: 600,
+      alt: "Gidi Gadgets Christmas mega sale",
+      url: "https://example.com/gidi-gadgets",
+    },
+  ],
   "home-lower-banner": [EKO_728, LUMO_728],
   // Sidebar, every page
   "sidebar-mpu": [{ ...EKO_BOX, displayType: "priority" }, JOLLOF_BOX],
@@ -111,48 +111,29 @@ const SAMPLES: Record<string, Sample[]> = {
     },
   ],
   // Story pages
-  "article-inline": [
-    {
-      gif: "jollof-rush-phone.gif",
-      w: 320,
-      h: 100,
-      alt: "Jollof Rush: party jollof in 30 minutes",
-      url: "https://example.com/jollof-rush",
-    },
-  ],
+  "article-inline": [JOLLOF_BOX],
   "article-mid": [JOLLOF_728, LUMO_728],
-  "article-bottom": [
-    {
-      gif: "gidi-gadgets-wide.gif",
-      w: 728,
-      h: 250,
-      alt: "Gidi Gadgets Christmas mega sale",
-      url: "https://example.com/gidi-gadgets",
-    },
-  ],
+  "article-bottom": [EKO_728],
   "article-end": [LUMO_728, EKO_728],
   // Section, tag, trending and search pages
   "section-in-feed": [LUMO_728, JOLLOF_728],
 };
 
-/** Text ads (made-up brands): the homepage strip under the menu and the one-line link in stories. */
+/** Text ads (made-up brands, 35–60 characters): the strip under the menu and the lines in stories. */
 const TEXT_SAMPLES = [
   {
     advertiser: "Lumo Fibre",
-    headline:
-      "Unlimited home fibre from ₦15,000 a month, installed in 48 hours",
+    headline: "Home fibre from ₦15,000 a month, installed in 48 hours",
     url: "https://example.com/lumo-fibre",
   },
   {
     advertiser: "Jollof Rush",
-    headline:
-      "Party jollof delivered in 30 minutes anywhere in Lagos. Order now",
+    headline: "Party jollof delivered in 30 minutes anywhere in Lagos",
     url: "https://example.com/jollof-rush",
   },
   {
     advertiser: "Eko Lights Festival",
-    headline:
-      "Two nights of music by the lagoon, 27–28 December. Get your tickets",
+    headline: "Two nights of music by the lagoon, 27–28 December",
     url: "https://example.com/eko-lights",
   },
   {
@@ -176,35 +157,45 @@ export function sampleAds(placement: string, style: PreviewStyle) {
     advertiser: null,
     displayType: "normal",
   };
-  if (placement === "home-text-strip" || placement === "text-link") {
+  if (["home-text-strip", "text-link", "article-text"].includes(placement)) {
     return TEXT_SAMPLES.map((t, i) => ({
       ...base,
       id: -(i + 1),
+      materialId: "t",
       type: "text",
       advertiser: t.advertiser,
       headline: t.headline,
       clickUrl: t.url,
     }));
   }
+  // One advert with two video materials (560×300), to show skipping and one video following another.
+  const video = (id: number, materialId: string, headline: string) => ({
+    ...base,
+    id,
+    materialId,
+    type: "video",
+    advertiser: "Eko Lights Festival",
+    videoUrl: "/preview-art/eko-lights-video.webm",
+    poster: "/preview-art/eko-lights-video.jpg",
+    headline,
+    clickUrl: "https://example.com/eko-lights",
+  });
   if (placement === "home-video") {
     return [
-      {
-        ...base,
-        id: -1,
-        type: "video",
-        advertiser: "Eko Lights Festival",
-        videoUrl: "/preview-art/eko-lights-video.webm",
-        poster: "/preview-art/eko-lights-video.jpg",
-        headline: "Two nights of music by the lagoon",
-        body: "Eko Lights Festival, 27–28 December in Lagos. Early-bird tickets from ₦15,000 until Christmas Eve.",
-        clickUrl: "https://example.com/eko-lights",
-      },
+      video(-1, "v1", "Two nights of music by the lagoon, 27–28 December"),
+      video(-1, "v2", "Early-bird tickets from ₦15,000 until Christmas Eve"),
     ];
   }
-  return (SAMPLES[placement] ?? []).map((s, i) => {
+  // A 300×250 video takes turns with the banners in the sidebar box.
+  const extra =
+    placement === "sidebar-mpu"
+      ? [video(-9, "v300", "Eko Lights Festival, 27–28 December")]
+      : [];
+  const banners = (SAMPLES[placement] ?? []).map((s, i) => {
     const ad = {
       ...base,
       id: -(i + 1),
+      materialId: "b",
       displayType: s.displayType ?? "normal",
     };
     if (style === "js" && s.js)
@@ -221,4 +212,5 @@ export function sampleAds(placement: string, style: PreviewStyle) {
       clickUrl: s.url,
     };
   });
+  return [...banners, ...extra];
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   type Ad,
@@ -12,17 +12,18 @@ import {
 
 const SIZES: Record<string, string> = {
   "home-leaderboard": "max-w-[728px] min-h-[90px]",
-  "mobile-banner": "max-w-[320px] min-h-[100px]",
+  "mobile-banner": "max-w-[300px] min-h-[250px]",
   "home-under-lead": "max-w-[560px] min-h-[150px]",
+  "home-video": "max-w-[560px]",
   "mobile-in-feed": "max-w-[300px] min-h-[250px]",
   "home-mid": "max-w-[970px] min-h-[90px]",
   "home-lower-banner": "max-w-[728px] min-h-[90px]",
   "sidebar-mpu": "max-w-[300px] min-h-[250px]",
-  "home-lower-mpu": "max-w-[300px] min-h-[250px]",
+  "home-lower-mpu": "max-w-[300px] min-h-[600px]",
   "sidebar-half-page": "max-w-[300px] min-h-[600px]",
-  "article-inline": "max-w-[320px] min-h-[100px]",
+  "article-inline": "max-w-[300px] min-h-[250px]",
   "article-mid": "max-w-[728px] min-h-[90px]",
-  "article-bottom": "max-w-[728px] min-h-[250px]",
+  "article-bottom": "max-w-[728px] min-h-[90px]",
   "article-end": "max-w-[728px] min-h-[90px]",
   "section-in-feed": "max-w-[728px] min-h-[90px]",
 };
@@ -45,20 +46,27 @@ const SHOW: Record<Only, string> = {
  * When several ads are live in the space they take turns (Normal / Priority / Premium, timings in
  * Settings → Ads). Turns only run while the space is on screen and the tab is open, and an ad is
  * only counted as a view the first time it is actually seen. Shows nothing when no ad is live.
- * With `only`, it isn't even fetched on other screen sizes.
+ * With `only`, it isn't even fetched on other screen sizes. `section` (the page's category slug) lets
+ * adverts kept to some categories show there.
+ * Video plays muted; readers can skip it after a few seconds, and the next ad (or video) follows when
+ * it ends.
  */
 export function AdSlot({
   placement,
   className = "",
   only,
+  section,
 }: {
   placement: string;
   className?: string;
   only?: Only;
+  section?: string;
 }) {
   const [rotation, setRotation] = useState<Rotation | null>(null);
   const [turn, setTurn] = useState(0);
   const [visible, setVisible] = useState(false);
+  // The reader skipped the only ad here: the space closes for this page view.
+  const [closed, setClosed] = useState(false);
   const boxRef = useRef<HTMLElement>(null);
   // Materials already counted on this page view: each is counted once, however many turns it gets.
   const counted = useRef(new Set<string>());
@@ -66,7 +74,8 @@ export function AdSlot({
   useEffect(() => {
     if (only && !window.matchMedia(MEDIA[only]).matches) return;
     let alive = true;
-    fetch(`/api/ad/${placement}`)
+    const q = section ? `?section=${encodeURIComponent(section)}` : "";
+    fetch(`/api/ad/${placement}${q}`)
       .then((r) => r.json())
       .then((d: Rotation) => {
         if (!alive || !d?.ads?.length) return;
@@ -77,15 +86,23 @@ export function AdSlot({
     return () => {
       alive = false;
     };
-  }, [placement, only]);
+  }, [placement, only, section]);
 
   const cycle = useMemo(
     () => (rotation ? buildCycle(rotation) : []),
     [rotation],
   );
-  const current = cycle.length
-    ? rotation!.ads[cycle[turn % cycle.length].index]
-    : null;
+  const current =
+    cycle.length && !closed
+      ? rotation!.ads[cycle[turn % cycle.length].index]
+      : null;
+  // Skip, or a video that has finished: on to the next ad, or close the space if there is no other.
+  const next = useCallback(() => {
+    if (cycle.length < 2) setClosed(true);
+    else setTurn((n) => (n + 1) % cycle.length);
+  }, [cycle.length]);
+  // A video file says when it has ended, so it plays to the end; other ads get their seconds.
+  const playsToEnd = isVideoFile(current);
 
   // Is the space on screen (and the tab in front)? Turns pause otherwise, and nothing is counted.
   useEffect(() => {
@@ -120,20 +137,27 @@ export function AdSlot({
         keepalive: true,
       }).catch(() => {});
     }
-    if (cycle.length < 2) return;
+    if (cycle.length < 2 || playsToEnd) return;
     const t = window.setTimeout(
       () => setTurn((n) => (n + 1) % cycle.length),
       cycle[turn % cycle.length].seconds * 1000,
     );
     return () => window.clearTimeout(t);
-  }, [visible, current, cycle, turn]);
+  }, [visible, current, cycle, turn, playsToEnd]);
 
   if (!rotation || !current) return null;
   if (only) className = `${SHOW[only]} ${className}`;
   // Third-party tags run their scripts once, so they stay mounted (hidden) between turns.
   const tags = rotation.ads.filter((a) => a.code);
   const body = (ad: Ad) => (
-    <AdBody key={adKey(ad)} ad={ad} placement={placement} />
+    <AdBody
+      key={adKey(ad)}
+      ad={ad}
+      placement={placement}
+      playing={visible}
+      alone={cycle.length < 2}
+      onDone={next}
+    />
   );
 
   // Homepage strip under the menu: one line of text, a different brand each turn.
@@ -151,18 +175,10 @@ export function AdSlot({
     );
   }
 
-  // Sponsored text link inside a story ("SPONSORED  Move to the island… →").
-  if (placement === "text-link") {
+  // Sponsored text line inside a story ("SPONSORED  Fibre from ₦18,500/month… →").
+  if (TEXT_LINES.has(placement)) {
     return (
       <aside ref={boxRef} aria-label="Sponsored" className={className}>
-        {body(current)}
-      </aside>
-    );
-  }
-
-  if (placement === "home-video") {
-    return (
-      <aside ref={boxRef} aria-label="Sponsored video" className={className}>
         {body(current)}
       </aside>
     );
@@ -194,8 +210,25 @@ export function AdSlot({
 /** An advert can have several materials in one space: each is its own turn. */
 const adKey = (ad: Ad) => `${ad.id}:${ad.materialId ?? ""}`;
 
+/** Text ad spaces shown as one sponsored line inside a story. */
+const TEXT_LINES = new Set(["text-link", "article-text"]);
+
+const isVideoFile = (ad: Ad | null) =>
+  Boolean(ad?.type === "video" && ad.videoUrl && !youTubeId(ad.videoUrl));
+
+type BodyProps = {
+  ad: Ad;
+  placement: string;
+  /** On screen with the tab in front: video plays only then. */
+  playing: boolean;
+  /** The only ad in the space: a video loops instead of moving on. */
+  alone: boolean;
+  /** Skipped or finished. */
+  onDone: () => void;
+};
+
 /** One ad, drawn for the kind of space it is in. Keyed by advert + material, so each new turn fades in. */
-function AdBody({ ad, placement }: { ad: Ad; placement: string }) {
+function AdBody({ ad, placement, playing, alone, onDone }: BodyProps) {
   if (placement === "home-text-strip") {
     if (!ad.headline || !ad.clickUrl) return null;
     return (
@@ -224,19 +257,24 @@ function AdBody({ ad, placement }: { ad: Ad; placement: string }) {
     );
   }
 
-  if (placement === "text-link") {
+  if (TEXT_LINES.has(placement)) {
     if (!ad.headline || !ad.clickUrl) return null;
     return (
       <a
         href={ad.clickUrl}
         target="_blank"
         rel="sponsored noopener"
-        className="ad-turn flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-[13px] font-semibold text-ink hover:border-orange"
+        className="ad-turn flex items-center gap-3 rounded-lg border border-orange/20 bg-orange-soft px-4 py-3 text-[13.5px] font-semibold text-ink hover:border-orange"
       >
-        <span className="shrink-0 rounded-full bg-sand px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-muted uppercase">
+        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-orange uppercase">
           Sponsored
         </span>
-        <span className="min-w-0 flex-1 truncate">{ad.headline}</span>
+        <span className="min-w-0 flex-1 line-clamp-2 sm:truncate">
+          {ad.headline}
+          {ad.advertiser && (
+            <span className="font-medium text-muted"> · {ad.advertiser}</span>
+          )}
+        </span>
         <span aria-hidden className="text-orange">
           →
         </span>
@@ -244,7 +282,16 @@ function AdBody({ ad, placement }: { ad: Ad; placement: string }) {
     );
   }
 
-  if (placement === "home-video") return <VideoAd ad={ad} />;
+  if (ad.type === "video")
+    return (
+      <VideoAd
+        ad={ad}
+        wide={placement === "home-video"}
+        playing={playing}
+        alone={alone}
+        onDone={onDone}
+      />
+    );
 
   if (ad.image && ad.clickUrl) {
     return (
@@ -294,54 +341,117 @@ function AdCode({ code }: { code: string }) {
   return <div ref={ref} />;
 }
 
-/** Signature video: the video plays muted on a loop, with the advertiser's message and button beside it. */
-function VideoAd({ ad }: { ad: Ad }) {
-  if (!ad.videoUrl && !ad.code && !ad.image) return null;
+/** Readers can skip a video after this many seconds of it playing. */
+const SKIP_AFTER = 5;
+
+/**
+ * A video advert filling its space: 560×300 under the lead story, or a 300×250 box. Plays muted while on
+ * screen (paused otherwise), with sound, "Learn more" and, after a few seconds, Skip.
+ */
+function VideoAd({
+  ad,
+  wide,
+  playing,
+  alone,
+  onDone,
+}: {
+  ad: Ad;
+  wide: boolean;
+  playing: boolean;
+  alone: boolean;
+  onDone: () => void;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [played, setPlayed] = useState(0);
+  const [muted, setMuted] = useState(true);
   const yt = ad.videoUrl ? youTubeId(ad.videoUrl) : null;
+
+  // Native video: play only while on screen.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (playing) v.play().catch(() => {});
+    else v.pause();
+  }, [playing]);
+
+  // YouTube can't tell us how far it got, so count on-screen seconds instead.
+  useEffect(() => {
+    if (!yt || !playing || played >= SKIP_AFTER) return;
+    const t = window.setTimeout(() => setPlayed((n) => n + 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [yt, playing, played]);
+
+  if (!ad.videoUrl) return null;
+  const canSkip = played >= SKIP_AFTER;
+  const pill =
+    "rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm";
+
   return (
-    <div className="ad-turn overflow-hidden rounded-xl bg-ink text-white md:grid md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-      <div className="relative aspect-video bg-black">
-        {yt ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0`}
-            title={ad.headline ?? "Sponsored video"}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            className="absolute inset-0 size-full"
-          />
-        ) : ad.videoUrl ? (
-          <video
-            src={ad.videoUrl}
-            poster={ad.poster ?? undefined}
-            autoPlay
-            muted
-            loop
-            playsInline
-            controls
-            preload="metadata"
-            className="absolute inset-0 size-full object-cover"
-          />
-        ) : ad.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={ad.image.url}
-            alt={ad.image.alt ?? ""}
-            className="absolute inset-0 size-full object-cover"
-          />
-        ) : null}
-      </div>
-      <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
-        <p className="text-[10px] font-bold tracking-[0.14em] text-orange uppercase">
-          Sponsored{ad.advertiser ? ` · ${ad.advertiser}` : ""}
+    <div
+      className={`ad-turn relative w-full overflow-hidden rounded-md bg-black text-white ${wide ? "aspect-[560/300]" : "aspect-[300/250]"}`}
+    >
+      {yt ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0&controls=0`}
+          title={ad.headline ?? "Sponsored video"}
+          allow="autoplay; encrypted-media; picture-in-picture"
+          className="absolute inset-0 size-full"
+        />
+      ) : (
+        <video
+          ref={ref}
+          src={ad.videoUrl}
+          poster={ad.poster ?? undefined}
+          muted={muted}
+          loop={alone}
+          playsInline
+          preload="metadata"
+          onTimeUpdate={(e) => {
+            const t = Math.floor(e.currentTarget.currentTime);
+            setPlayed((p) => Math.max(p, t));
+          }}
+          onEnded={onDone}
+          onError={onDone}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
+
+      <p
+        className={`absolute top-2 left-2 ${pill} text-[10px] tracking-[0.08em] uppercase`}
+      >
+        Sponsored{ad.advertiser ? ` · ${ad.advertiser}` : ""}
+      </p>
+      {canSkip ? (
+        <button
+          type="button"
+          onClick={onDone}
+          className={`absolute top-2 right-2 ${pill} hover:bg-black/80`}
+        >
+          Skip ad ›
+        </button>
+      ) : (
+        <p
+          aria-live="off"
+          className={`absolute top-2 right-2 ${pill} text-white/80`}
+        >
+          Skip in {SKIP_AFTER - played}
         </p>
-        {ad.headline && (
-          <h2 className="font-serif text-[22px] leading-tight font-bold sm:text-[26px]">
-            {ad.headline}
-          </h2>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 flex items-end gap-2 bg-gradient-to-t from-black/75 to-transparent p-2.5 pt-10">
+        {!yt && (
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Turn the sound on" : "Turn the sound off"}
+            className={`${pill} shrink-0`}
+          >
+            {muted ? "🔇" : "🔊"}
+          </button>
         )}
-        {ad.body && (
-          <p className="text-[13.5px] leading-relaxed text-white/70">
-            {ad.body}
+        {ad.headline && wide && (
+          <p className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+            {ad.headline}
           </p>
         )}
         {ad.clickUrl && (
@@ -349,7 +459,7 @@ function VideoAd({ ad }: { ad: Ad }) {
             href={ad.clickUrl}
             target="_blank"
             rel="sponsored noopener"
-            className="mt-2 inline-flex h-10 w-fit items-center gap-2 rounded-md bg-orange px-5 text-[13px] font-semibold text-white hover:bg-orange-dark"
+            className="ml-auto inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-orange px-3 text-[12px] font-semibold text-white hover:bg-orange-dark"
           >
             Learn more <span aria-hidden>→</span>
           </a>

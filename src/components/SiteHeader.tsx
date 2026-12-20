@@ -9,7 +9,9 @@ import {
 } from "@/lib/cms";
 import { storyHref } from "@/lib/links";
 
+import { AdSlot } from "./AdSlot";
 import { EditionSwitcher } from "./EditionSwitcher";
+import { LocalClock } from "./LocalClock";
 import { Menu, Search } from "./icons";
 import { NavBar } from "./NavBar";
 import { SocialIcons } from "./Social";
@@ -115,11 +117,10 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
               <Wordmark size={27} />
             </span>
           </Link>
-          {/* Fills the space between the logo and the buttons, so it sits in the middle of the row */}
           <form
             action="/search"
             role="search"
-            className="hidden flex-1 md:block"
+            className="hidden max-w-[440px] flex-1 md:block"
           >
             <label className="flex h-10 items-center gap-2.5 rounded-md bg-sand px-3.5 text-[13px] focus-within:ring-2 focus-within:ring-orange/40">
               <Search size={15} className="text-muted" />
@@ -133,6 +134,8 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
             </label>
           </form>
           <div className="ml-auto flex items-center gap-2">
+            {/* The reader's own time, between the search box and the country picker */}
+            <LocalClock className="mr-2 hidden lg:flex" />
             {/* Country picker: here on computers, in the top bar on phones */}
             <div className="hidden md:block">
               <Suspense>
@@ -164,6 +167,8 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
       </div>
 
       <NavBar main={nav.main} more={nav.more} />
+      {/* Text ads under the menu on every page, a different brand each turn */}
+      <AdSlot placement="home-text-strip" />
     </header>
   );
 }

@@ -378,6 +378,10 @@ export async function getSettings(): Promise<SiteSettings> {
     siteName: s.siteName || "InfoPype",
     tagline: s.tagline ?? null,
     contactEmail: s.contactEmail ?? null,
+    contactBox: {
+      email: s.contactBox?.email || null,
+      whatsapp: s.contactBox?.whatsapp || null,
+    },
     breakingTickerText: s.breakingTickerText ?? null,
     social: {
       facebook: s.facebook || undefined,

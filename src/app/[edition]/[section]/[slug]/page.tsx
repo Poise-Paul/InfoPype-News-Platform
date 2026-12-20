@@ -134,6 +134,14 @@ async function StoryPageContent(
     3,
     Math.floor((story.content?.root?.children?.length ?? 0) / 2),
   );
+  // Where the text ad goes: about a third of the way down, always above the banner.
+  const textPoint = Math.max(
+    2,
+    Math.min(
+      Math.floor((story.content?.root?.children?.length ?? 0) / 3),
+      midPoint - 1,
+    ),
+  );
   const words = plainText(story.content?.root)
     .split(/\s+/)
     .filter(Boolean).length;
@@ -309,15 +317,25 @@ async function StoryPageContent(
                 0: (
                   <AdSlot
                     placement="article-inline"
+                    section={section}
                     only="phones"
                     className="my-2"
                   />
                 ),
-                1: <AdSlot placement="text-link" />,
+                1: <AdSlot placement="text-link" section={section} />,
+                // Text ad a third of the way down, before the banner.
+                [textPoint]: (
+                  <AdSlot
+                    placement="article-text"
+                    section={section}
+                    className="my-5"
+                  />
+                ),
                 // 728×90 halfway down the story (never right under the sponsored link).
                 [midPoint]: (
                   <AdSlot
                     placement="article-mid"
+                    section={section}
                     only="computers"
                     className="my-6"
                   />
@@ -343,6 +361,7 @@ async function StoryPageContent(
 
           <AdSlot
             placement="article-bottom"
+            section={section}
             only="computers"
             className="mt-10"
           />
@@ -352,15 +371,24 @@ async function StoryPageContent(
         </article>
 
         <aside className="space-y-6">
-          <AdSlot placement="sidebar-mpu" only="wide" />
+          <AdSlot placement="sidebar-mpu" section={section} only="wide" />
           <TrendingCard stories={trendingNow} />
           <div className="sticky top-20">
-            <AdSlot placement="sidebar-half-page" only="wide" />
+            <AdSlot
+              placement="sidebar-half-page"
+              section={section}
+              only="wide"
+            />
           </div>
         </aside>
       </div>
 
-      <AdSlot placement="article-end" only="computers" className="mt-12" />
+      <AdSlot
+        placement="article-end"
+        section={section}
+        only="computers"
+        className="mt-12"
+      />
 
       {keepReading.length > 0 && (
         <section className="mt-14">

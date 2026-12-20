@@ -4,7 +4,7 @@ import { type ReactNode, Suspense } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Flame } from "@/components/icons";
 import { LiveScores } from "@/components/LiveScores";
-import { DailyPypeCard } from "@/components/NewsletterCards";
+import { ContactCard, DailyPypeCard } from "@/components/NewsletterCards";
 import { HomeSkeleton } from "@/components/Skeletons";
 import {
   BlockTitle,
@@ -107,8 +107,6 @@ async function HomeContent({
 
   return (
     <div>
-      {/* Text ads under the menu, a different brand each turn (Ad Manager → "text ad strip") */}
-      <AdSlot placement="home-text-strip" />
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <AdSlot
           placement="home-leaderboard"
@@ -135,6 +133,10 @@ async function HomeContent({
                 See more breaking news
               </MoreButton>
             )}
+            <ContactCard
+              email={settings?.contactBox.email ?? null}
+              whatsapp={settings?.contactBox.whatsapp ?? null}
+            />
           </div>
 
           <div className="order-1 lg:order-2">
@@ -145,6 +147,8 @@ async function HomeContent({
               only="computers"
               className="mt-6"
             />
+            {/* Video ads (560×300): skippable, several take turns */}
+            <AdSlot placement="home-video" className="mt-6" />
             <AdSlot placement="mobile-in-feed" only="phones" className="mt-6" />
           </div>
 
@@ -226,13 +230,11 @@ async function HomeContent({
                   </ul>
                 </section>
               )}
+              {/* 300×600 under the Technology list */}
               <AdSlot placement="home-lower-mpu" only="computers" />
             </aside>
           </div>
         )}
-
-        {/* Signature video ad (Ad Manager → "signature video") */}
-        <AdSlot placement="home-video" className="mt-14" />
       </div>
 
       {/* Sports band */}

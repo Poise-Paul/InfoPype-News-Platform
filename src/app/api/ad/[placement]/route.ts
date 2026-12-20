@@ -27,7 +27,11 @@ export async function GET(
     "",
   );
   try {
-    const res = await fetch(`${cms}/api/ads/rotation/${placement}`, {
+    // The page's category, so adverts kept to some categories can show there.
+    const section = new URL(req.url).searchParams.get("section");
+    const q =
+      section && /^[a-z0-9-]{1,80}$/.test(section) ? `?section=${section}` : "";
+    const res = await fetch(`${cms}/api/ads/rotation/${placement}${q}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
