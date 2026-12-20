@@ -102,12 +102,15 @@ async function HomeContent({
     blocks.find((b) => b.section.slug === "technology") ??
     blocks.find((b) => isUnconfirmed(b.section.slug));
   const regular = blocks.filter((b) => b !== sports && b !== side);
-  // Three sections fill the height of the Technology list + 300×600 beside them (two left a big gap).
+  // Two sections beside the Technology list. While the 300×600 under it shows an advert, the column is
+  // taller, so a third section joins them and the bottom row moves on by one (`tallAd` below; plain
+  // CSS, as the advert loads in the browser): no gap either way, and no section shown twice.
   const features = regular.slice(0, side ? 3 : 2);
-  const bottom = regular.slice(features.length, features.length + 4);
+  const bottom = regular.slice(2, side ? 7 : 6);
+  const tallAd = side !== undefined;
 
   return (
-    <div>
+    <div className="group/home">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <AdSlot
           section="home"
@@ -213,9 +216,16 @@ async function HomeContent({
         {/* Section features + Technology */}
         {(features.length > 0 || side) && (
           <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="space-y-14">
-              {features.map(({ section, stories }) => (
-                <section key={section.id}>
+            <div className="flex flex-col gap-14">
+              {features.map(({ section, stories }, i) => (
+                <section
+                  key={section.id}
+                  className={
+                    i === 2
+                      ? "hidden group-has-[.tall-ad_aside]/home:block"
+                      : undefined
+                  }
+                >
                   <BlockTitle title={section.name} href={`/${section.slug}`} />
                   <div className="grid gap-6 md:grid-cols-[1.15fr_1fr]">
                     <SerifCard story={stories[0]} big excerpt={false} />
@@ -249,7 +259,7 @@ async function HomeContent({
                 </section>
               )}
               {/* 300×600 under the Technology list; it stays in view while the sections scroll past */}
-              <div className="sticky top-20">
+              <div className="tall-ad sticky top-20">
                 <AdSlot
                   section="home"
                   placement="home-lower-mpu"
@@ -328,8 +338,19 @@ async function HomeContent({
       {bottom.length > 0 && (
         <section className="mx-auto mt-12 max-w-[1240px] px-4 sm:px-5">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {bottom.map(({ section, stories }) => (
-              <div key={section.id}>
+            {bottom.map(({ section, stories }, i) => (
+              <div
+                key={section.id}
+                className={
+                  !tallAd
+                    ? undefined
+                    : i === 0
+                      ? "group-has-[.tall-ad_aside]/home:hidden"
+                      : i === 4
+                        ? "hidden group-has-[.tall-ad_aside]/home:block"
+                        : undefined
+                }
+              >
                 <BlockTitle
                   title={section.name}
                   href={`/${section.slug}`}
