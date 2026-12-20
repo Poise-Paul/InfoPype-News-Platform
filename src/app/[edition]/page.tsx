@@ -102,8 +102,9 @@ async function HomeContent({
     blocks.find((b) => b.section.slug === "technology") ??
     blocks.find((b) => isUnconfirmed(b.section.slug));
   const regular = blocks.filter((b) => b !== sports && b !== side);
-  const features = regular.slice(0, 2);
-  const bottom = regular.slice(2, 6);
+  // Three sections fill the height of the Technology list + 300×600 beside them (two left a big gap).
+  const features = regular.slice(0, side ? 3 : 2);
+  const bottom = regular.slice(features.length, features.length + 4);
 
   return (
     <div>
@@ -230,8 +231,10 @@ async function HomeContent({
                   </ul>
                 </section>
               )}
-              {/* 300×600 under the Technology list */}
-              <AdSlot placement="home-lower-mpu" only="computers" />
+              {/* 300×600 under the Technology list; it stays in view while the sections scroll past */}
+              <div className="sticky top-20">
+                <AdSlot placement="home-lower-mpu" only="computers" />
+              </div>
             </aside>
           </div>
         )}

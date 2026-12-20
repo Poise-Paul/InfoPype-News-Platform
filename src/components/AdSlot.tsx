@@ -129,10 +129,9 @@ export function AdSlot({
     const k = adKey(current);
     if (current.id > 0 && !counted.current.has(k)) {
       counted.current.add(k);
-      const m = current.materialId
-        ? `?m=${encodeURIComponent(current.materialId)}`
-        : "";
-      fetch(`/api/ad-seen/${current.id}${m}`, {
+      const q = new URLSearchParams({ v: browserId() });
+      if (current.materialId) q.set("m", current.materialId);
+      fetch(`/api/ad-seen/${current.id}?${q}`, {
         method: "POST",
         keepalive: true,
       }).catch(() => {});
@@ -205,6 +204,23 @@ export function AdSlot({
       )}
     </aside>
   );
+}
+
+/**
+ * A random id for this browser, kept in localStorage, so the Ad Manager can count unique views.
+ * It says nothing about the reader and is never linked to anything else.
+ */
+function browserId() {
+  try {
+    let id = localStorage.getItem("ip_vid");
+    if (!id || !/^[a-f0-9]{32}$/.test(id)) {
+      id = crypto.randomUUID().replace(/-/g, "");
+      localStorage.setItem("ip_vid", id);
+    }
+    return id;
+  } catch {
+    return ""; // storage blocked: the view still counts, just not as unique
+  }
 }
 
 /** An advert can have several materials in one space: each is its own turn. */

@@ -13,9 +13,14 @@ export async function POST(
     /\/$/,
     "",
   );
-  const m = new URL(req.url).searchParams.get("m");
-  const material = m && /^[\w-]{1,64}$/.test(m) ? `?m=${m}` : "";
-  await fetch(`${cms}/api/ads/seen/${id}${material}`, {
+  const sp = new URL(req.url).searchParams;
+  const q = new URLSearchParams();
+  const m = sp.get("m");
+  if (m && /^[\w-]{1,64}$/.test(m)) q.set("m", m);
+  // Anonymous browser id, for unique views.
+  const v = sp.get("v");
+  if (v && /^[a-f0-9]{16,64}$/.test(v)) q.set("v", v);
+  await fetch(`${cms}/api/ads/seen/${id}${q.size ? `?${q}` : ""}`, {
     method: "POST",
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
