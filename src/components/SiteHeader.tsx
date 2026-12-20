@@ -115,12 +115,13 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
               <Wordmark size={27} />
             </span>
           </Link>
+          {/* Fills the space between the logo and the buttons, so it sits in the middle of the row */}
           <form
             action="/search"
             role="search"
             className="hidden flex-1 md:block"
           >
-            <label className="flex h-10 max-w-[560px] items-center gap-2.5 rounded-md bg-sand px-3.5 text-[13px] focus-within:ring-2 focus-within:ring-orange/40">
+            <label className="flex h-10 items-center gap-2.5 rounded-md bg-sand px-3.5 text-[13px] focus-within:ring-2 focus-within:ring-orange/40">
               <Search size={15} className="text-muted" />
               <span className="sr-only">Search</span>
               <input

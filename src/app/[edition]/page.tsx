@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Flame } from "@/components/icons";
-import { EditionLinks } from "@/components/EditionSwitcher";
 import { LiveScores } from "@/components/LiveScores";
 import { DailyPypeCard } from "@/components/NewsletterCards";
 import { HomeSkeleton } from "@/components/Skeletons";
 import {
   BlockTitle,
   Byline,
+  CompactItem,
   Img,
   Kicker,
   LeadStory,
@@ -17,19 +17,18 @@ import {
   RankedItem,
   SerifCard,
   SmallRow,
-  UnverifiedItem,
 } from "@/components/StoryCards";
 import { TimeAgo } from "@/components/TimeAgo";
 import {
   getBreaking,
-  getEditions,
+  getLatest,
   getMostRead,
   getNavigation,
   getSectionStories,
+  getSettings,
   getTopStories,
   getTrending,
 } from "@/lib/cms";
-import { HUB } from "@/lib/editions";
 import { storyHref } from "@/lib/links";
 import { isSports, isUnconfirmed } from "@/lib/sectionColors";
 import type { SectionRef, StoryCard } from "@/lib/types";
@@ -38,8 +37,9 @@ type Block = { section: SectionRef; stories: StoryCard[] };
 
 /**
  * Homepage (Figma "Home"). Every block is cached and refreshed by the admin:
- * Top Stories = pinned Top Stories (else newest) · Trending News = trending feed ·
- * Breaking Stories = breaking feed · Most Read = most viewed · then one block per section.
+ * News of the day = the story pinned in the admin (for Settings → Feeds hours), else the newest ·
+ * Breaking Stories (left column) = breaking feed · Most Read = most viewed · Trending News (row) =
+ * trending feed · then one block per section, with Technology beside the first two.
  * Blocks with no stories are left out.
  */
 export default function HomePage({ params }: PageProps<"/[edition]">) {
@@ -54,16 +54,18 @@ async function HomeContent({
   params,
 }: Pick<PageProps<"/[edition]">, "params">) {
   const { edition } = await params;
-  const [top, breaking, trending, mostRead, nav, editions] = await Promise.all([
-    getTopStories(edition).catch(() => []),
-    getBreaking(edition).catch(() => []),
-    getTrending(edition).catch(() => []),
-    getMostRead(edition, 4).catch(() => []),
-    getNavigation().catch(() => ({ main: [], more: [] })),
-    edition === HUB ? getEditions().catch(() => []) : [],
-  ]);
+  const [top, latest, breaking, trending, mostRead, nav, settings] =
+    await Promise.all([
+      getTopStories(edition).catch(() => []),
+      getLatest(edition, 1).catch(() => []),
+      getBreaking(edition).catch(() => []),
+      getTrending(edition).catch(() => []),
+      getMostRead(edition, 5).catch(() => []),
+      getNavigation().catch(() => ({ main: [], more: [] })),
+      getSettings().catch(() => null),
+    ]);
 
-  const lead = top[0] ?? breaking[0];
+  const lead = top[0] ?? latest[0] ?? breaking[0];
   if (!lead) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
@@ -75,40 +77,38 @@ async function HomeContent({
     );
   }
 
-  const trendingList = (trending.length ? trending : breaking).slice(0, 7);
-  const breakingRow = breaking.filter((s) => s.id !== lead.id).slice(0, 4);
+  const breakingList = breaking.filter((s) => s.id !== lead.id).slice(0, 7);
+  const trendingRow = (trending.length ? trending : breaking)
+    .filter((s) => s.id !== lead.id)
+    .slice(0, 4);
+  const reportHref = settings?.contactEmail
+    ? `mailto:${settings.contactEmail}?subject=${encodeURIComponent("I have a report")}`
+    : null;
 
   const blocks: Block[] = (
     await Promise.all(
       [...nav.main, ...nav.more].map(async (section) => ({
         section,
         stories:
-          (await getSectionStories(edition, section.id, 1, 4).catch(() => null))
+          (await getSectionStories(edition, section.id, 1, 6).catch(() => null))
             ?.docs ?? [],
       })),
     )
   ).filter((b) => b.stories.length > 0);
 
   const sports = blocks.find((b) => isSports(b.section.slug));
-  const unconfirmed = blocks.find((b) => isUnconfirmed(b.section.slug));
-  const regular = blocks.filter((b) => b !== sports && b !== unconfirmed);
+  // The list beside the first two sections: Technology (Un-Confirmed if there is no Technology).
+  const side =
+    blocks.find((b) => b.section.slug === "technology") ??
+    blocks.find((b) => isUnconfirmed(b.section.slug));
+  const regular = blocks.filter((b) => b !== sports && b !== side);
   const features = regular.slice(0, 2);
   const bottom = regular.slice(2, 6);
 
   return (
     <div>
-      {/* infopype.com: the Africa hub, with a way into each country's own site */}
-      {edition === HUB && editions.some((e) => e.active) && (
-        <div className="border-b border-line bg-white">
-          <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 py-4 sm:px-5 md:flex-row md:items-center md:justify-between">
-            <p className="text-[13px] text-body">
-              <strong className="text-ink">Across Africa.</strong> Pick your
-              country for local news:
-            </p>
-            <EditionLinks current={edition} editions={editions} />
-          </div>
-        </div>
-      )}
+      {/* Text ads under the menu, a different brand each turn (Ad Manager → "text ad strip") */}
+      <AdSlot placement="home-text-strip" />
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <AdSlot
           placement="home-leaderboard"
@@ -117,23 +117,28 @@ async function HomeContent({
         />
         <AdSlot placement="mobile-banner" only="phones" className="mt-4" />
 
-        {/* Trending News · Top Stories · sidebar (300px on wide screens, as in the Figma, so the 300×250 box fits) */}
+        {/* Breaking Stories · News of the day · sidebar (300px on wide screens, as in the Figma, so the 300×250 box fits) */}
         <section className="mt-8 grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)_250px] xl:grid-cols-[270px_minmax(0,1fr)_300px]">
           <div className="order-2 lg:order-1">
             <BlockTitle
-              title="Trending News"
-              icon={<Flame className="text-breaking" />}
-              href="/trending"
+              title="Breaking Stories"
+              icon={<LiveDot />}
+              href="/breaking"
             />
             <ul>
-              {trendingList.map((s) => (
-                <ListItem key={s.id} story={s} flame />
+              {breakingList.map((s) => (
+                <ListItem key={s.id} story={s} />
               ))}
             </ul>
+            {breakingList.length > 0 && (
+              <MoreButton href="/breaking" className="mt-4">
+                See more breaking news
+              </MoreButton>
+            )}
           </div>
 
           <div className="order-1 lg:order-2">
-            <BlockTitle title="Top Stories" />
+            <BlockTitle title="News of the day" />
             <LeadStory story={lead} />
             <AdSlot
               placement="home-under-lead"
@@ -158,34 +163,42 @@ async function HomeContent({
               </section>
             )}
             <DailyPypeCard />
+            {reportHref && <ReportCard href={reportHref} />}
           </aside>
         </section>
 
-        {/* Breaking Stories */}
-        {breakingRow.length > 0 && (
+        {/* Trending News */}
+        {trendingRow.length > 0 && (
           <section className="mt-14">
-            <BlockTitle title="Breaking Stories" />
+            <BlockTitle
+              title="Trending News"
+              icon={<Flame className="text-breaking" />}
+              href="/trending"
+            />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {breakingRow.map((s) => (
+              {trendingRow.map((s) => (
                 <SerifCard key={s.id} story={s} />
               ))}
+            </div>
+            <div className="mt-8 text-center">
+              <MoreButton href="/trending">Read more trending news</MoreButton>
             </div>
           </section>
         )}
 
         <AdSlot placement="home-mid" only="computers" className="mt-14" />
 
-        {/* Section features + Un-Confirmed */}
-        {(features.length > 0 || unconfirmed) && (
+        {/* Section features + Technology */}
+        {(features.length > 0 || side) && (
           <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="space-y-14">
               {features.map(({ section, stories }) => (
                 <section key={section.id}>
                   <BlockTitle title={section.name} href={`/${section.slug}`} />
                   <div className="grid gap-6 md:grid-cols-[1.15fr_1fr]">
-                    <SerifCard story={stories[0]} big />
+                    <SerifCard story={stories[0]} big excerpt={false} />
                     <div className="space-y-5">
-                      {stories.slice(1, 4).map((s) => (
+                      {stories.slice(1, 6).map((s) => (
                         <SmallRow key={s.id} story={s} />
                       ))}
                     </div>
@@ -194,19 +207,21 @@ async function HomeContent({
               ))}
             </div>
             <aside className="space-y-8">
-              {unconfirmed && (
+              {side && (
                 <section>
                   <BlockTitle
-                    title={unconfirmed.section.name}
-                    href={`/${unconfirmed.section.slug}`}
+                    title={side.section.name}
+                    href={`/${side.section.slug}`}
                   />
-                  <p className="-mt-2 text-[11.5px] leading-relaxed text-muted">
-                    Gists we’re still checking. Treat with caution — we’ll
-                    update when confirmed.
-                  </p>
+                  {isUnconfirmed(side.section.slug) && (
+                    <p className="-mt-2 text-[11.5px] leading-relaxed text-muted">
+                      Gists we’re still checking. Treat with caution — we’ll
+                      update when confirmed.
+                    </p>
+                  )}
                   <ul className="mt-2">
-                    {unconfirmed.stories.map((s) => (
-                      <UnverifiedItem key={s.id} story={s} />
+                    {side.stories.slice(0, 5).map((s) => (
+                      <CompactItem key={s.id} story={s} />
                     ))}
                   </ul>
                 </section>
@@ -215,6 +230,9 @@ async function HomeContent({
             </aside>
           </div>
         )}
+
+        {/* Signature video ad (Ad Manager → "signature video") */}
+        <AdSlot placement="home-video" className="mt-14" />
       </div>
 
       {/* Sports band */}
@@ -271,9 +289,17 @@ async function HomeContent({
         </section>
       )}
 
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
+        <AdSlot
+          placement="home-lower-banner"
+          only="computers"
+          className="mt-12"
+        />
+      </div>
+
       {/* One story from each remaining section */}
       {bottom.length > 0 && (
-        <section className="mx-auto mt-14 max-w-[1240px] px-4 sm:px-5">
+        <section className="mx-auto mt-12 max-w-[1240px] px-4 sm:px-5">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {bottom.map(({ section, stories }) => (
               <div key={section.id}>
@@ -289,5 +315,55 @@ async function HomeContent({
         </section>
       )}
     </div>
+  );
+}
+
+/** Small pulsing red dot beside "Breaking Stories". */
+function LiveDot() {
+  return (
+    <span aria-hidden className="relative ml-1 flex size-2">
+      <span className="absolute inline-flex size-full animate-ping rounded-full bg-breaking opacity-60" />
+      <span className="relative inline-flex size-2 rounded-full bg-breaking" />
+    </span>
+  );
+}
+
+/** Outlined orange button under a list ("See more breaking news", "Read more trending news"). */
+function MoreButton({
+  href,
+  className = "",
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-orange px-4 text-[12.5px] font-semibold text-orange transition-colors hover:bg-orange hover:text-white ${className}`}
+    >
+      {children} <span aria-hidden>→</span>
+    </Link>
+  );
+}
+
+/** "Do you have a report?" box in the sidebar: opens an email to the newsroom. */
+function ReportCard({ href }: { href: string }) {
+  return (
+    <a
+      href={href}
+      className="group block rounded-md border border-dashed border-orange/50 bg-white p-5 text-center transition-colors hover:border-orange hover:bg-orange-soft"
+    >
+      <span className="block font-serif text-[18px] font-bold text-ink">
+        Do you have a report?
+      </span>
+      <span className="mt-1 block text-[12.5px] leading-relaxed text-body">
+        Seen something happening near you? Tell us and we’ll look into it.
+      </span>
+      <span className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-orange px-4 text-[12.5px] font-semibold text-white group-hover:bg-orange-dark">
+        Click to share it here <span aria-hidden>→</span>
+      </span>
+    </a>
   );
 }

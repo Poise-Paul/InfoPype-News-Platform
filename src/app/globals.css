@@ -15,8 +15,9 @@
   --color-breaking: #e23d1c;
   --color-lime: #c9f06b;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-serif-face), Georgia, 'Times New Roman', serif;
+  --font-display:
+    var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-serif-face), Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -64,7 +65,7 @@ body {
   font-size: 1.3rem;
 }
 /* Links written in the story. Ads placed in the story (rel="sponsored") keep their own look. */
-.story-body a:not([rel~='sponsored']) {
+.story-body a:not([rel~="sponsored"]) {
   color: var(--color-orange-dark);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -95,7 +96,7 @@ body {
   color: var(--color-ink);
 }
 .story-body blockquote::before {
-  content: '\201C';
+  content: "\201C";
   position: absolute;
   left: 0;
   top: -0.2em;
@@ -139,6 +140,21 @@ body {
 }
 
 /* Breaking ticker */
+/* Ads taking turns in one space fade in (AdSlot). */
+.ad-turn {
+  animation: ad-turn 0.45s ease-out;
+}
+@keyframes ad-turn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-turn {
+    animation: none;
+  }
+}
+
 @keyframes ticker {
   from {
     transform: translateX(0);
@@ -169,26 +185,36 @@ body {
 /* Content loaders: grey shapes with a light sweep, shown while a page or section loads.
    In the components layer so size and shape classes (rounded-full …) can still change them. */
 @layer components {
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: #e7dfd5;
-  border-radius: 6px;
-}
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
-  animation: skeleton-sweep 1.4s ease-in-out infinite;
-}
-.skeleton-dark {
-  background: rgb(255 255 255 / 0.12);
-}
-.skeleton-dark::after {
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.14), transparent);
-}
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #e7dfd5;
+    border-radius: 6px;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.65),
+      transparent
+    );
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+  .skeleton-dark {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .skeleton-dark::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.14),
+      transparent
+    );
+  }
 }
 @keyframes skeleton-sweep {
   100% {
@@ -218,7 +244,7 @@ body {
     padding-bottom: 10px;
   }
   .title-rule::after {
-    content: '';
+    content: "";
     position: absolute;
     left: 0;
     bottom: 0;

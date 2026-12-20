@@ -40,13 +40,13 @@ export function EditionSwitcher({
           className="transition-transform group-open:rotate-180"
         />
       </summary>
-      <ul className="absolute right-0 z-50 mt-2 w-52 rounded-lg border border-line bg-white p-1.5 text-[13px] text-ink shadow-xl">
+      <ul className="absolute right-0 z-50 mt-2 w-max min-w-full rounded-lg border border-line bg-white p-1.5 text-right text-[13px] text-ink shadow-xl">
         {options.map((e) => (
           <li key={e.code}>
             <a
               href={editionOrigin(e.code, e.domain)}
               aria-current={e.code === current ? "true" : undefined}
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-2 hover:bg-sand aria-[current]:font-semibold aria-[current]:text-orange"
+              className="flex items-center justify-end gap-2.5 rounded-md px-2.5 py-2 whitespace-nowrap hover:bg-sand aria-[current]:font-semibold aria-[current]:text-orange"
             >
               <span aria-hidden>{e.flag}</span>
               {e.name}

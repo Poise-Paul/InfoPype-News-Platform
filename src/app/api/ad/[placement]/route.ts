@@ -1,21 +1,41 @@
-import { previewStyle, sampleAd } from '@/lib/adPreview'
+import { previewStyle, sampleAds } from "@/lib/adPreview";
+
+const NONE = { ads: [], rotateSeconds: 8, premiumSeconds: 15 };
 
 /**
- * Picks a live ad for a placement (forwarded to the admin's /api/ads/placement/:placement,
- * which counts the impression). Never cached: each page view gets its own pick.
+ * Every live ad for a placement, with the rotation timings set in the admin (Settings → Ads).
+ * Forwarded from the admin's /api/ads/rotation/:placement. Nothing is counted here: the browser reports
+ * each ad once it is actually on screen (see /api/ad-seen/[id]).
  */
-export async function GET(req: Request, ctx: RouteContext<'/api/ad/[placement]'>) {
-  const { placement } = await ctx.params
-  if (!/^[a-z0-9-]{1,40}$/.test(placement)) return Response.json({ ad: null }, { status: 400 })
+export async function GET(
+  req: Request,
+  ctx: RouteContext<"/api/ad/[placement]">,
+) {
+  const { placement } = await ctx.params;
+  if (!/^[a-z0-9-]{1,40}$/.test(placement))
+    return Response.json(NONE, { status: 400 });
   // Ad preview mode (see /api/ad-preview): sample ads for this browser only, nothing counted.
-  const preview = previewStyle(req.headers.get('cookie'))
-  if (preview) return Response.json({ ad: sampleAd(placement, preview) }, { headers: { 'cache-control': 'no-store' } })
-  const cms = (process.env.CMS_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+  const preview = previewStyle(req.headers.get("cookie"));
+  if (preview) {
+    return Response.json(
+      { ...NONE, ads: sampleAds(placement, preview) },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+  const cms = (process.env.CMS_URL ?? "http://localhost:3000").replace(
+    /\/$/,
+    "",
+  );
   try {
-    const res = await fetch(`${cms}/api/ads/placement/${placement}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
-    const data = await res.json()
-    return Response.json(data, { headers: { 'cache-control': 'no-store' } })
+    const res = await fetch(`${cms}/api/ads/rotation/${placement}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    return Response.json(await res.json(), {
+      headers: { "cache-control": "no-store" },
+    });
   } catch {
-    return Response.json({ ad: null }, { headers: { 'cache-control': 'no-store' } })
+    return Response.json(NONE, { headers: { "cache-control": "no-store" } });
   }
 }
