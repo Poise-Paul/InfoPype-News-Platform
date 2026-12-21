@@ -288,7 +288,7 @@ export function SerifCard({
         </Link>
       </h3>
       {excerpt && story.excerpt && (
-        <p className="mt-2 line-clamp-3 text-[12.5px] leading-relaxed text-body">
+        <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-body">
           {story.excerpt}
         </p>
       )}
