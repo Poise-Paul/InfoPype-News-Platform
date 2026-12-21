@@ -31,6 +31,8 @@ import {
 } from "@/lib/cms";
 import { storyHref } from "@/lib/links";
 import { isSports, isUnconfirmed } from "@/lib/sectionColors";
+
+const isEntertainment = (slug: string) => slug === "entertainment";
 import type { SectionRef, StoryCard } from "@/lib/types";
 
 type Block = { section: SectionRef; stories: StoryCard[] };
@@ -90,7 +92,8 @@ async function HomeContent({
       [...nav.main, ...nav.more].map(async (section) => ({
         section,
         stories:
-          (await getSectionStories(edition, section.id, 1, 6).catch(() => null))
+          // Entertainment gets more: it has its own list of stories at the side (below)
+          (await getSectionStories(edition, section.id, 1, isEntertainment(section.slug) ? 8 : 6).catch(() => null))
             ?.docs ?? [],
       })),
     )
@@ -101,13 +104,12 @@ async function HomeContent({
   const side =
     blocks.find((b) => b.section.slug === "technology") ??
     blocks.find((b) => isUnconfirmed(b.section.slug));
-  const regular = blocks.filter((b) => b !== sports && b !== side);
-  // Two sections beside the Technology list. While the 300×600 under it shows an advert, the column is
-  // taller, so a third section joins them and the bottom row moves on by one (`tallAd` below; plain
-  // CSS, as the advert loads in the browser): no gap either way, and no section shown twice.
-  const features = regular.slice(0, side ? 3 : 2);
-  const bottom = regular.slice(2, side ? 7 : 6);
-  const tallAd = side !== undefined;
+  // Entertainment has its own block after Sports and the advert under it, with more stories at the side.
+  const entertainment = blocks.find((b) => isEntertainment(b.section.slug));
+  const regular = blocks.filter((b) => b !== sports && b !== side && b !== entertainment);
+  // Two sections beside the Technology list (always two, advert or not), then one story from each of the next four.
+  const features = regular.slice(0, 2);
+  const bottom = regular.slice(2, 6);
 
   return (
     <div className="group/home">
@@ -217,20 +219,14 @@ async function HomeContent({
         {(features.length > 0 || side) && (
           <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="flex flex-col gap-14">
-              {features.map(({ section, stories }, i) => (
-                <section
-                  key={section.id}
-                  className={
-                    i === 2
-                      ? "hidden group-has-[.tall-ad_aside]/home:block"
-                      : undefined
-                  }
-                >
+              {features.map(({ section, stories }) => (
+                <section key={section.id}>
                   <BlockTitle title={section.name} href={`/${section.slug}`} />
                   <div className="grid gap-6 md:grid-cols-[1.15fr_1fr]">
                     <SerifCard story={stories[0]} big excerpt={false} />
                     <div className="space-y-5">
-                      {stories.slice(1, 6).map((s) => (
+                      {/* Four beside the big story, so the list ends level with it */}
+                      {stories.slice(1, 5).map((s) => (
                         <SmallRow key={s.id} story={s} />
                       ))}
                     </div>
@@ -252,7 +248,7 @@ async function HomeContent({
                     </p>
                   )}
                   <ul className="mt-2">
-                    {side.stories.slice(0, 5).map((s) => (
+                    {side.stories.slice(0, 4).map((s) => (
                       <CompactItem key={s.id} story={s} />
                     ))}
                   </ul>
@@ -334,23 +330,43 @@ async function HomeContent({
         />
       </div>
 
+      {/* Entertainment: the big story with four beside it, and up to three more at the side */}
+      {entertainment && (
+        <section className="mx-auto mt-12 max-w-[1240px] px-4 sm:px-5">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div>
+              <BlockTitle
+                title={entertainment.section.name}
+                href={`/${entertainment.section.slug}`}
+              />
+              <div className="grid gap-6 md:grid-cols-[1.15fr_1fr]">
+                <SerifCard story={entertainment.stories[0]} big excerpt={false} />
+                <div className="space-y-5">
+                  {entertainment.stories.slice(1, 5).map((s) => (
+                    <SmallRow key={s.id} story={s} />
+                  ))}
+                </div>
+              </div>
+            </div>
+            {entertainment.stories.length > 5 && (
+              <aside className="lg:pt-[68px]">
+                <ul>
+                  {entertainment.stories.slice(5, 8).map((s) => (
+                    <CompactItem key={s.id} story={s} />
+                  ))}
+                </ul>
+              </aside>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* One story from each remaining section */}
       {bottom.length > 0 && (
         <section className="mx-auto mt-12 max-w-[1240px] px-4 sm:px-5">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {bottom.map(({ section, stories }, i) => (
-              <div
-                key={section.id}
-                className={
-                  !tallAd
-                    ? undefined
-                    : i === 0
-                      ? "group-has-[.tall-ad_aside]/home:hidden"
-                      : i === 4
-                        ? "hidden group-has-[.tall-ad_aside]/home:block"
-                        : undefined
-                }
-              >
+            {bottom.map(({ section, stories }) => (
+              <div key={section.id}>
                 <BlockTitle
                   title={section.name}
                   href={`/${section.slug}`}

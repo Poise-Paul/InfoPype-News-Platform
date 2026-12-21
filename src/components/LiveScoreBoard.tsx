@@ -19,7 +19,7 @@ type Competition = {
   logo: string | null;
   matches: Match[];
 };
-type Board = { competitions: Competition[]; anyLive: boolean; off?: boolean };
+type Board = { competitions?: Competition[]; anyLive: boolean; off?: boolean; waiting?: boolean };
 
 /**
  * The /sports/livescore list: one card per competition with today's matches. Refreshes every minute
@@ -39,7 +39,7 @@ export function LiveScoreBoard() {
       if (!document.hidden) {
         try {
           const data: Board = await fetch(
-            `/api/live-scores?view=all${demo ? "&demo=1" : ""}`,
+            `/api/live-scores/board${demo ? "?demo=1" : ""}`,
           ).then((r) => r.json());
           if (!alive) return;
           setBoard(data);
@@ -74,18 +74,21 @@ export function LiveScoreBoard() {
       </div>
     );
 
-  if (!board.competitions.length)
+  const competitions = board.competitions ?? [];
+  if (!competitions.length)
     return (
       <p className="mt-8 rounded-[14px] border border-line bg-white px-6 py-10 text-center text-[14px] text-body">
         {board.off
           ? "Live scores aren't available right now. Please check back later."
-          : "No matches today in the competitions we follow. Check back tomorrow."}
+          : board.waiting
+            ? "Today's scores are on their way. Please check back a little later."
+            : "No matches today in the competitions we follow. Check back tomorrow."}
       </p>
     );
 
   return (
     <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
-      {board.competitions.map((c) => (
+      {competitions.map((c) => (
         <section
           key={c.id}
           aria-label={c.name}

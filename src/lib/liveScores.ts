@@ -38,7 +38,7 @@ export type Competition = {
   logo: string | null;
   matches: Match[];
 };
-export type ScoreBoard = { competitions: Competition[]; anyLive: boolean };
+export type ScoreBoard = { competitions: Competition[]; anyLive: boolean; waiting?: boolean };
 
 type Fixture = {
   id: number;
@@ -177,6 +177,7 @@ export async function getScoreBoard(): Promise<ScoreBoard | null> {
   });
   return {
     competitions,
+    waiting: !competitions.length && saved.waiting === true,
     anyLive: competitions.some((c) =>
       c.matches.some((m) => m.state === "live"),
     ),

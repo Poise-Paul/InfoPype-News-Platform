@@ -410,6 +410,8 @@ export type ScoreDay = { id: number; fixtures: Record<string, unknown>[] };
 export async function getLiveScoreDays(): Promise<{
   enabled: boolean;
   max: number;
+  /** True when today's scores couldn't be fetched yet (not "no matches today"). */
+  waiting?: boolean;
   leagues: ScoreDay[];
 } | null> {
   try {

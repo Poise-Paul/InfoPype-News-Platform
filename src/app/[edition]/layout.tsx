@@ -11,6 +11,9 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { getEditions, getLiveEditions } from '@/lib/cms'
 import { HUB, editionOrigin, ogLocale } from '@/lib/editions'
 
+const DESCRIPTION =
+  'InfoPype | Africa’s growing news platform. Get the latest news updates in the Globe, Politics, Business & Economy, Investment, Technology, Entertainment, Health & Wellness, Education, Sports, Career & Jobs, etc.'
+
 /** Build every live country edition (and the Africa hub) ahead of time. */
 export async function generateStaticParams() {
   const live = await getLiveEditions().catch(() => [])
@@ -27,10 +30,9 @@ export async function generateMetadata({ params }: LayoutProps<'/[edition]'>): P
     title: here
       ? { default: `InfoPype ${here.name} — News, gist and everything in between`, template: '%s | InfoPype' }
       : { default: 'InfoPype — Africa’s news, gist and everything in between', template: '%s | InfoPype' },
-    description: here
-      ? `Breaking news, trending stories, politics, business, sports, entertainment and gist from ${here.name}.`
-      : 'Breaking news, trending stories and gist from across Africa: Nigeria, Kenya, South Africa, Ghana and more.',
-    openGraph: { siteName: 'InfoPype', type: 'website', locale: ogLocale(edition, here?.language) },
+    // The site's description in Google and link previews (pages with their own replace it).
+    description: DESCRIPTION,
+    openGraph: { siteName: 'InfoPype', type: 'website', description: DESCRIPTION, locale: ogLocale(edition, here?.language) },
     twitter: { card: 'summary_large_image' },
     // Tell Google which domain is for which country (pages that set their own alternates replace this).
     alternates: {
