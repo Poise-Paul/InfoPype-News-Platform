@@ -159,8 +159,8 @@ export function AdSlot({
     />
   );
 
-  // Strip under the menu: one bold line of text, a different brand each turn, with "Next" for the
-  // reader to move on themselves and the "Text ad" label on the right.
+  // Strip under the menu: one bold line of text, a different brand each turn, then the "Text ad"
+  // label and "Next" for the reader to move on themselves.
   if (placement === "home-text-strip") {
     const skipTo = () =>
       setTurn((n) => {
@@ -178,10 +178,13 @@ export function AdSlot({
         aria-label="Text ad"
         className={`border-b border-orange/15 bg-orange-soft ${className}`}
       >
-        {/* The ad text first, then Next and the label right beside it, all centred together */}
+        {/* The ad text, then the "Text ad" label and Next right beside it, all centred together */}
         <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-3 px-4 sm:px-5">
           <div className="min-w-0">{body(current)}</div>
           <div className="flex shrink-0 items-center gap-2">
+            <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-orange uppercase">
+              Text ad
+            </span>
             {others && (
               <button
                 type="button"
@@ -193,9 +196,6 @@ export function AdSlot({
                 <span aria-hidden>›</span>
               </button>
             )}
-            <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-orange uppercase">
-              Text ad
-            </span>
           </div>
         </div>
       </aside>
