@@ -79,8 +79,18 @@ export function AdSlot({
       .then((r) => r.json())
       .then((d: Rotation) => {
         if (!alive || !d?.ads?.length) return;
-        setRotation(d);
-        setTurn(startTurn(d.ads, buildCycle(d)));
+        // Targeting: drop adverts meant for the other kind of screen.
+        const phone = window.matchMedia(MEDIA.phones).matches;
+        const ads = d.ads.filter(
+          (a) =>
+            !a.device ||
+            a.device === "all" ||
+            (a.device === "mobile" ? phone : !phone),
+        );
+        if (!ads.length) return;
+        const r = { ...d, ads };
+        setRotation(r);
+        setTurn(startTurn(ads, buildCycle(r)));
       })
       .catch(() => {});
     return () => {

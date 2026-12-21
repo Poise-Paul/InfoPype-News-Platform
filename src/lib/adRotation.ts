@@ -5,6 +5,8 @@ export type Ad = {
   materialId?: string;
   type: "banner" | "javascript" | "text" | "video" | string;
   displayType?: "normal" | "priority" | "premium" | string;
+  /** Targeting: shown on every screen ('all'), phones only ('mobile') or computers only ('desktop'). */
+  device?: "all" | "mobile" | "desktop" | string;
   advertiser?: string | null;
   image: {
     url: string;

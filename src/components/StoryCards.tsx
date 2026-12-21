@@ -201,7 +201,8 @@ export function LeadStory({ story }: { story: StoryCard }) {
         </Link>
       </h2>
       {story.excerpt && (
-        <p className="mt-3 text-[13.5px] leading-relaxed text-body">
+        // Two lines at most, ending in … (the full text is in the story)
+        <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-body">
           {story.excerpt}
         </p>
       )}
