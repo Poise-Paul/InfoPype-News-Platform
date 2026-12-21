@@ -129,11 +129,16 @@ async function StoryPageContent(
     .filter((s) => s.id !== story.id)
     .slice(0, 5);
 
-  // Where the mid-story banner goes: halfway down, but at least after the 4th paragraph.
-  const midPoint = Math.max(
-    3,
-    Math.floor((story.content?.root?.children?.length ?? 0) / 2),
-  );
+  // Where the mid-story banner goes: at the section break (just before a heading) nearest the middle,
+  // so it sits between two parts of the story; else halfway down. Never before the 4th paragraph.
+  const blocks = story.content?.root?.children ?? [];
+  const half = Math.floor(blocks.length / 2);
+  const breaks = blocks
+    .map((b, i) => (b.type === "heading" && i >= 4 ? i - 1 : -1))
+    .filter((i) => i >= 3);
+  const midPoint = breaks.length
+    ? breaks.reduce((a, b) => (Math.abs(b - half) < Math.abs(a - half) ? b : a))
+    : Math.max(3, half);
   // Where the text ad goes: about a third of the way down, always above the banner.
   const textPoint = Math.max(
     2,

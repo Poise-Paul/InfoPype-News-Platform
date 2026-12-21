@@ -10,19 +10,20 @@ import {
   youTubeId,
 } from "@/lib/adRotation";
 
+// Phone spaces take a 300×250 box or a 320×100 / 300×100 strip, so they size to the advert.
 const SIZES: Record<string, string> = {
   "home-leaderboard": "max-w-[728px] min-h-[90px]",
-  "mobile-banner": "max-w-[300px] min-h-[250px]",
-  "mobile-top": "max-w-[320px] min-h-[100px]",
+  "mobile-banner": "max-w-[320px]",
+  "mobile-top": "max-w-[320px]",
   "home-under-lead": "max-w-[560px] min-h-[150px]",
   "home-video": "max-w-[560px]",
-  "mobile-in-feed": "max-w-[300px] min-h-[250px]",
+  "mobile-in-feed": "max-w-[320px]",
   "home-mid": "max-w-[970px] min-h-[90px]",
   "home-lower-banner": "max-w-[728px] min-h-[90px]",
   "sidebar-mpu": "max-w-[300px] min-h-[250px]",
   "home-lower-mpu": "max-w-[300px] min-h-[600px]",
   "sidebar-half-page": "max-w-[300px] min-h-[600px]",
-  "article-inline": "max-w-[300px] min-h-[250px]",
+  "article-inline": "max-w-[320px]",
   "article-mid": "max-w-[728px] min-h-[90px]",
   "article-bottom": "max-w-[728px] min-h-[90px]",
   "article-end": "max-w-[728px] min-h-[90px]",
