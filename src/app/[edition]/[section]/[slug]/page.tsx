@@ -177,6 +177,9 @@ async function StoryPageContent(
         }}
       />
 
+      {/* 320×100 banner at the top on phones */}
+      <AdSlot placement="mobile-top" section={section} only="phones" className="mt-4" />
+
       <div className="grid gap-10 pt-6 lg:grid-cols-[48px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[56px_minmax(0,1fr)_340px] xl:gap-12">
         {/* Share rail */}
         <aside className="hidden lg:block">

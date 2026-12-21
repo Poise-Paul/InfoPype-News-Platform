@@ -37,6 +37,8 @@ export async function StoryGrid({
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
+        {/* 320×100 banner at the top on phones */}
+        <AdSlot placement="mobile-top" section={section} only="phones" className="mb-6" />
         {!lead ? (
           <p className="rounded-xl border border-dashed border-line bg-white py-16 text-center text-body">
             {emptyText}

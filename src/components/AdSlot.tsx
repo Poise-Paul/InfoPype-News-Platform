@@ -13,6 +13,7 @@ import {
 const SIZES: Record<string, string> = {
   "home-leaderboard": "max-w-[728px] min-h-[90px]",
   "mobile-banner": "max-w-[300px] min-h-[250px]",
+  "mobile-top": "max-w-[320px] min-h-[100px]",
   "home-under-lead": "max-w-[560px] min-h-[150px]",
   "home-video": "max-w-[560px]",
   "mobile-in-feed": "max-w-[300px] min-h-[250px]",
@@ -399,6 +400,17 @@ const SKIP_AFTER = 5;
  * A video advert filling its space: 560×300 under the lead story, or a 300×250 box. Plays muted while on
  * screen (paused otherwise), with sound, "Learn more" and, after a few seconds, Skip.
  */
+/** The reader turned video sound on or off on this visit: later videos follow their choice. */
+const SOUND_KEY = "ip-ad-sound";
+function soundWanted(): boolean {
+  try {
+    const saved = sessionStorage.getItem(SOUND_KEY);
+    if (saved) return saved === "on";
+  } catch {}
+  // Browsers only allow sound without a tap once the reader has clicked or tapped on the page.
+  return navigator.userActivation?.hasBeenActive ?? false;
+}
+
 function VideoAd({
   ad,
   wide,
@@ -414,20 +426,44 @@ function VideoAd({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [played, setPlayed] = useState(0);
-  const [muted, setMuted] = useState(true);
+  // Starts with sound when the browser allows it, else muted with a "Tap for sound" button.
+  const [muted, setMuted] = useState(() =>
+    typeof window === "undefined" ? true : !soundWanted(),
+  );
   const yt = ad.videoUrl ? youTubeId(ad.videoUrl) : null;
+  // YouTube only lets the page turn sound on by reloading its player unmuted (after the reader's tap),
+  // so the player restarts from where it had got to.
+  const [ytStart, setYtStart] = useState(0);
 
-  // Native video: play only while on screen.
+  // Native video: play only while on screen. If the browser refuses sound, play muted instead.
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (playing) v.play().catch(() => {});
-    else v.pause();
+    if (!playing) return void v.pause();
+    v.play().catch(() => {
+      v.muted = true;
+      setMuted(true);
+      v.play().catch(() => {});
+    });
   }, [playing]);
 
-  // YouTube can't tell us how far it got, so count on-screen seconds instead.
+  const toggleSound = () => {
+    const next = !muted;
+    setMuted(next);
+    try {
+      sessionStorage.setItem(SOUND_KEY, next ? "off" : "on");
+    } catch {}
+    const v = ref.current;
+    if (v) {
+      v.muted = next;
+      if (!next && playing) v.play().catch(() => {});
+    }
+    if (yt) setYtStart(played);
+  };
+
+  // YouTube can't tell us how far it got, so count on-screen seconds instead (also where sound picks up).
   useEffect(() => {
-    if (!yt || !playing || played >= SKIP_AFTER) return;
+    if (!yt || !playing) return;
     const t = window.setTimeout(() => setPlayed((n) => n + 1), 1000);
     return () => window.clearTimeout(t);
   }, [yt, playing, played]);
@@ -443,7 +479,8 @@ function VideoAd({
     >
       {yt ? (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0&controls=0`}
+          key={`${muted}-${ytStart}`}
+          src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=${muted ? 1 : 0}&start=${ytStart}&loop=1&playlist=${yt}&playsinline=1&rel=0&controls=0`}
           title={ad.headline ?? "Sponsored video"}
           allow="autoplay; encrypted-media; picture-in-picture"
           className="absolute inset-0 size-full"
@@ -490,16 +527,16 @@ function VideoAd({
       )}
 
       <div className="absolute inset-x-0 bottom-0 flex items-end gap-2 bg-gradient-to-t from-black/75 to-transparent p-2.5 pt-10">
-        {!yt && (
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? "Turn the sound on" : "Turn the sound off"}
-            className={`${pill} shrink-0`}
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={muted ? "Turn the sound on" : "Turn the sound off"}
+          aria-pressed={!muted}
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold backdrop-blur-sm transition-colors ${muted ? "bg-white text-ink hover:bg-orange hover:text-white" : "bg-black/60 text-white hover:bg-black/80"}`}
+        >
+          <SoundIcon on={!muted} />
+          {muted ? (wide ? "Tap for sound" : "Sound") : ""}
+        </button>
         {ad.headline && wide && (
           <p className="min-w-0 flex-1 truncate text-[13px] font-semibold">
             {ad.headline}
@@ -517,5 +554,25 @@ function VideoAd({
         )}
       </div>
     </div>
+  );
+}
+
+/** Speaker icon: waves when the sound is on, a cross when it is off. */
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
+      {on ? (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+        </>
+      ) : (
+        <>
+          <path d="m16 9 5 6" />
+          <path d="m21 9-5 6" />
+        </>
+      )}
+    </svg>
   );
 }
