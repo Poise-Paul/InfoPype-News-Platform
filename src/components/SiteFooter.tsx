@@ -11,9 +11,9 @@ import { CurrentYear } from './TimeAgo'
 
 type FooterLink = { label: string; href: string }
 
-function Links({ links }: { links: FooterLink[] }) {
+function Links({ links, className = 'mt-3' }: { links: FooterLink[]; className?: string }) {
   return (
-    <ul className="mt-3 space-y-2 text-[13px] text-white/70">
+    <ul className={`${className} space-y-2 text-[13px] whitespace-nowrap text-white/70`}>
       {links.map((l) => (
         <li key={l.href + l.label}>
           {l.href.startsWith('mailto:') ? (
@@ -54,19 +54,38 @@ function split(links: FooterLink[], n: number) {
   })
 }
 
-/** All the categories under one heading: three columns, or two on phones. */
-function Categories({ links }: { links: FooterLink[] }) {
-  if (!links.length) return null
+/**
+ * The link columns. Phones: categories in two columns, then InfoPype and Legal side by side.
+ * Wider screens: five columns (three of categories, InfoPype, Legal) each as wide as its longest
+ * link, spread across the space with exactly the same gap between every pair.
+ */
+function FooterLinks({ categories, company, legal }: { categories: FooterLink[]; company: FooterLink[]; legal: FooterLink[] }) {
+  const cols = split(categories, 3)
   return (
-    <div className="col-span-2 sm:col-span-3">
-      <h2 className="kicker text-orange">InfoPype Categories</h2>
-      <div className="grid grid-cols-2 gap-x-8 sm:hidden">
-        {split(links, 2).map((c, i) => c.length > 0 && <Links key={i} links={c} />)}
+    <>
+      <div className="grid grid-cols-2 gap-x-8 gap-y-8 md:hidden">
+        {categories.length > 0 && (
+          <div className="col-span-2">
+            <h2 className="kicker text-orange">InfoPype Categories</h2>
+            <div className="grid grid-cols-2 gap-x-8">
+              {split(categories, 2).map((c, i) => c.length > 0 && <Links key={i} links={c} />)}
+            </div>
+          </div>
+        )}
+        <Column title="InfoPype" links={company} />
+        <Column title="Legal" links={legal} />
       </div>
-      <div className="hidden grid-cols-3 gap-x-8 sm:grid">
-        {split(links, 3).map((c, i) => c.length > 0 && <Links key={i} links={c} />)}
+      <div className="hidden grid-cols-[repeat(5,max-content)] content-start justify-between gap-x-8 md:grid">
+        <h2 className="kicker col-span-3 text-orange">{categories.length > 0 && 'InfoPype Categories'}</h2>
+        <h2 className="kicker text-orange">{company.length > 0 && 'InfoPype'}</h2>
+        <h2 className="kicker text-orange">{legal.length > 0 && 'Legal'}</h2>
+        {cols.map((c, i) => (
+          <Links key={i} links={c} />
+        ))}
+        <Links links={company} />
+        <Links links={legal} />
       </div>
-    </div>
+    </>
   )
 }
 
@@ -134,11 +153,7 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
               </Suspense>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-5">
-            <Categories links={categories} />
-            <Column title="InfoPype" links={company} />
-            <Column title="Legal" links={legal} />
-          </div>
+          <FooterLinks categories={categories} company={company} legal={legal} />
         </div>
 
         <div className="mt-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
