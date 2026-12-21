@@ -178,8 +178,9 @@ export function AdSlot({
         aria-label="Text ad"
         className={`border-b border-orange/15 bg-orange-soft ${className}`}
       >
-        <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 sm:px-5">
-          <div className="min-w-0 flex-1">{body(current)}</div>
+        {/* The ad text first, then Next and the label right beside it, all centred together */}
+        <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-3 px-4 sm:px-5">
+          <div className="min-w-0">{body(current)}</div>
           <div className="flex shrink-0 items-center gap-2">
             {others && (
               <button
