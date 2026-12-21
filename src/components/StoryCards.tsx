@@ -38,6 +38,17 @@ export function Img({
   );
 }
 
+/** Small "Featured" tag for stories marked Featured in the admin. */
+export function FeaturedTag({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex h-[18px] items-center rounded-full bg-ink px-2 text-[9.5px] font-bold tracking-[0.08em] text-white uppercase ${className}`}
+    >
+      Featured
+    </span>
+  );
+}
+
 /** Orange uppercase label (homepage style). Un-Confirmed stories get the ⚠ UNVERIFIED tag. */
 export function Kicker({
   story,
@@ -55,7 +66,15 @@ export function Kicker({
       </span>
     );
   }
-  if (!story.category) return null;
+  if (!story.category)
+    return story.featured ? <FeaturedTag className={className} /> : null;
+  if (story.featured)
+    return (
+      <span className={`flex items-center gap-2 ${className}`}>
+        <span className="kicker text-orange">{story.category.name}</span>
+        <FeaturedTag />
+      </span>
+    );
   return (
     <span className={`kicker block text-orange ${className}`}>
       {story.category.name}
@@ -124,21 +143,34 @@ export function BlockTitle({
   cta = "See all",
   icon,
   dark = false,
+  after,
 }: {
   title: string;
   href?: string;
   cta?: string;
   icon?: React.ReactNode;
   dark?: boolean;
+  /** Shown right after the title (e.g. the Sports band's "/ Livescores" link). */
+  after?: React.ReactNode;
 }) {
+  const heading = (
+    <h2
+      className={`title-rule flex items-center gap-1.5 font-serif text-[19px] font-bold tracking-[-0.01em] ${dark ? "text-white" : "text-ink"}`}
+    >
+      {title}
+      {icon}
+    </h2>
+  );
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
-      <h2
-        className={`title-rule flex items-center gap-1.5 font-serif text-[19px] font-bold tracking-[-0.01em] ${dark ? "text-white" : "text-ink"}`}
-      >
-        {title}
-        {icon}
-      </h2>
+      {after ? (
+        <div className="flex items-start gap-3">
+          {heading}
+          {after}
+        </div>
+      ) : (
+        heading
+      )}
       {href && (
         <Link
           href={href}
@@ -262,10 +294,13 @@ export function SerifCard({
   story,
   excerpt = true,
   big = false,
+  dark = false,
 }: {
   story: StoryCard;
   excerpt?: boolean;
   big?: boolean;
+  /** On a dark band (homepage Trending News): light text. */
+  dark?: boolean;
 }) {
   return (
     <article className="group">
@@ -288,11 +323,13 @@ export function SerifCard({
         </Link>
       </h3>
       {excerpt && story.excerpt && (
-        <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-body">
+        <p
+          className={`mt-2 line-clamp-2 text-[12.5px] leading-relaxed ${dark ? "text-white/65" : "text-body"}`}
+        >
           {story.excerpt}
         </p>
       )}
-      <Byline story={story} className="mt-2" />
+      <Byline story={story} light={dark} className="mt-2" />
     </article>
   );
 }

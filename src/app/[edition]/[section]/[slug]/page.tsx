@@ -11,6 +11,7 @@ import { Reactions } from "@/components/Reactions";
 import { plainText, RichText } from "@/components/RichText";
 import { ShareButton, ShareRail, ShareRow } from "@/components/ShareButtons";
 import {
+  FeaturedTag,
   DisplayTitle,
   OverlayCard,
   Pill,
@@ -183,7 +184,12 @@ async function StoryPageContent(
       />
 
       {/* 320×100 banner at the top on phones */}
-      <AdSlot placement="mobile-top" section={section} only="phones" className="mt-4" />
+      <AdSlot
+        placement="mobile-top"
+        section={section}
+        only="phones"
+        className="mt-4"
+      />
 
       <div className="grid gap-10 pt-6 lg:grid-cols-[48px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[56px_minmax(0,1fr)_340px] xl:gap-12">
         {/* Share rail */}
@@ -227,7 +233,10 @@ async function StoryPageContent(
             )}
           </nav>
 
-          <Pill section={story.category} extra={place?.name} className="mt-3" />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Pill section={story.category} extra={place?.name} />
+            {story.featured && <FeaturedTag />}
+          </div>
           <h1 className="mt-3 font-display text-[34px] leading-[1.02] font-extrabold tracking-[-0.035em] sm:text-[44px] xl:text-[48px]">
             {story.title}
           </h1>

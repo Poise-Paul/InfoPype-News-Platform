@@ -127,6 +127,7 @@ export function toCard(p: AnyDoc): StoryCard {
       trending: Boolean(p.pinned?.trending ?? p.pinTrending),
       top: Boolean(p.pinned?.top ?? p.pinTopStories),
     },
+    featured: Boolean(p.featured),
     edition:
       p.edition && typeof p.edition === "object"
         ? {

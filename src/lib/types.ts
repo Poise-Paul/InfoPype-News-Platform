@@ -41,6 +41,8 @@ export type StoryCard = {
   author: AuthorRef | null;
   featuredImage: Media | null;
   pinned: { breaking: boolean; trending: boolean; top: boolean };
+  /** Marked Featured in the admin (approved by an Admin before going live): shown with a label. */
+  featured: boolean;
   edition: EditionRef | null;
 };
 

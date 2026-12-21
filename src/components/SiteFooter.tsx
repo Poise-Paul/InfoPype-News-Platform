@@ -41,16 +41,30 @@ function Column({ title, links }: { title: string; links: FooterLink[] }) {
   )
 }
 
-/** All the categories under one heading, shared evenly between two columns. */
+/** `links` shared between `n` columns, the first ones taking any extra (16 in 3 → 6 · 5 · 5). */
+function split(links: FooterLink[], n: number) {
+  const base = Math.floor(links.length / n)
+  const extra = links.length % n
+  let start = 0
+  return Array.from({ length: n }, (_, i) => {
+    const size = base + (i < extra ? 1 : 0)
+    const column = links.slice(start, start + size)
+    start += size
+    return column
+  })
+}
+
+/** All the categories under one heading: three columns, or two on phones. */
 function Categories({ links }: { links: FooterLink[] }) {
   if (!links.length) return null
-  const half = Math.ceil(links.length / 2)
   return (
-    <div className="col-span-2">
+    <div className="col-span-2 sm:col-span-3">
       <h2 className="kicker text-orange">InfoPype Categories</h2>
-      <div className="grid grid-cols-2 gap-8">
-        <Links links={links.slice(0, half)} />
-        <Links links={links.slice(half)} />
+      <div className="grid grid-cols-2 gap-x-8 sm:hidden">
+        {split(links, 2).map((c, i) => c.length > 0 && <Links key={i} links={c} />)}
+      </div>
+      <div className="hidden grid-cols-3 gap-x-8 sm:grid">
+        {split(links, 3).map((c, i) => c.length > 0 && <Links key={i} links={c} />)}
       </div>
     </div>
   )
@@ -112,20 +126,20 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
   return (
     <footer id="newsletter" className="mt-16 overflow-hidden bg-ink text-white">
       <div className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-5">
-        <div className="grid gap-10 lg:grid-cols-[1.25fr_2fr]">
+        <div className="grid gap-10 lg:grid-cols-[380px_minmax(0,1fr)]">
           <div>
             <p className="font-display text-[30px] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[34px]">
               Get the gist
               <br />
               before everyone else.
             </p>
-            <div className="mt-6 max-w-sm">
+            <div className="mt-6 max-w-[320px]">
               <Suspense fallback={<NewsletterForm variant="dark" source="footer" />}>
                 <FooterNewsletter edition={edition} />
               </Suspense>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-5">
             <Categories links={categories} />
             <Column title="InfoPype" links={company} />
             <Column title="Legal" links={legal} />

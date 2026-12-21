@@ -3,7 +3,6 @@ import { type ReactNode, Suspense } from "react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Flame } from "@/components/icons";
-import { LiveScores } from "@/components/LiveScores";
 import { ContactCard, DailyPypeCard } from "@/components/NewsletterCards";
 import { HomeSkeleton } from "@/components/Skeletons";
 import {
@@ -93,8 +92,14 @@ async function HomeContent({
         section,
         stories:
           // Entertainment gets more: it has its own list of stories at the side (below)
-          (await getSectionStories(edition, section.id, 1, isEntertainment(section.slug) ? 8 : 6).catch(() => null))
-            ?.docs ?? [],
+          (
+            await getSectionStories(
+              edition,
+              section.id,
+              1,
+              isEntertainment(section.slug) ? 8 : 6,
+            ).catch(() => null)
+          )?.docs ?? [],
       })),
     )
   ).filter((b) => b.stories.length > 0);
@@ -106,7 +111,9 @@ async function HomeContent({
     blocks.find((b) => isUnconfirmed(b.section.slug));
   // Entertainment has its own block after Sports and the advert under it, with more stories at the side.
   const entertainment = blocks.find((b) => isEntertainment(b.section.slug));
-  const regular = blocks.filter((b) => b !== sports && b !== side && b !== entertainment);
+  const regular = blocks.filter(
+    (b) => b !== sports && b !== side && b !== entertainment,
+  );
   // Two sections beside the Technology list (always two, advert or not), then one story from each of the next four.
   const features = regular.slice(0, 2);
   const bottom = regular.slice(2, 6);
@@ -188,26 +195,31 @@ async function HomeContent({
             {reportHref && <ReportCard href={reportHref} />}
           </aside>
         </section>
+      </div>
 
-        {/* Trending News */}
-        {trendingRow.length > 0 && (
-          <section className="mt-14">
+      {/* Trending News: a dark band, like Sports */}
+      {trendingRow.length > 0 && (
+        <section className="mt-14 bg-ink py-10 text-white">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
             <BlockTitle
               title="Trending News"
               icon={<Flame className="text-breaking" />}
               href="/trending"
+              dark
             />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {trendingRow.map((s) => (
-                <SerifCard key={s.id} story={s} />
+                <SerifCard key={s.id} story={s} dark />
               ))}
             </div>
             <div className="mt-8 text-center">
               <MoreButton href="/trending">Read more trending news</MoreButton>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
+      )}
 
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         <AdSlot
           section="home"
           placement="home-mid"
@@ -275,6 +287,26 @@ async function HomeContent({
               title={sports.section.name}
               href={`/${sports.section.slug}`}
               dark
+              after={
+                <>
+                  <span
+                    aria-hidden
+                    className="font-serif text-[22px] leading-none font-bold text-orange"
+                  >
+                    /
+                  </span>
+                  <Link
+                    href="/sports/livescore"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-full border border-orange px-3 text-[12px] font-semibold text-orange transition-colors hover:bg-orange hover:text-white"
+                  >
+                    <span
+                      aria-hidden
+                      className="size-1.5 animate-pulse rounded-full bg-breaking"
+                    />
+                    Livescores
+                  </Link>
+                </>
+              }
             />
             <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
               <article className="group">
@@ -300,9 +332,9 @@ async function HomeContent({
                 <Byline story={sports.stories[0]} light className="mt-2" />
               </article>
               <div>
-                <LiveScores className="mb-5" />
+                {/* Scores have their own page (the Livescores link above): more sports stories here. */}
                 <ul className="divide-y divide-white/10">
-                  {sports.stories.slice(1, 4).map((s) => (
+                  {sports.stories.slice(1, 6).map((s) => (
                     <li key={s.id} className="py-4 first:pt-0">
                       <h3 className="font-serif text-[15px] leading-snug font-bold">
                         <Link href={storyHref(s)} className="hover:text-orange">
@@ -340,7 +372,11 @@ async function HomeContent({
                 href={`/${entertainment.section.slug}`}
               />
               <div className="grid gap-6 md:grid-cols-[1.15fr_1fr]">
-                <SerifCard story={entertainment.stories[0]} big excerpt={false} />
+                <SerifCard
+                  story={entertainment.stories[0]}
+                  big
+                  excerpt={false}
+                />
                 <div className="space-y-5">
                   {entertainment.stories.slice(1, 5).map((s) => (
                     <SmallRow key={s.id} story={s} />

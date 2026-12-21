@@ -5,11 +5,11 @@ import { useState } from 'react'
 type Variant = 'dark' | 'soft' | 'orange'
 
 const STYLES: Record<Variant, { form: string; input: string; button: string; note: string }> = {
-  // Footer: dark field, orange button side by side
+  // Footer: dark field, orange button underneath
   dark: {
-    form: 'flex gap-2',
-    input: 'h-11 min-w-0 flex-1 rounded-full bg-white/10 px-5 text-sm text-white placeholder:text-white/40 outline-none focus:ring-2 focus:ring-orange/50',
-    button: 'h-11 shrink-0 rounded-full bg-orange px-5 text-sm font-semibold text-white hover:bg-orange-dark',
+    form: 'flex flex-col items-start gap-3',
+    input: 'h-11 w-full min-w-0 rounded-full bg-white/10 px-5 text-sm text-white placeholder:text-white/40 outline-none focus:ring-2 focus:ring-orange/50',
+    button: 'h-11 shrink-0 rounded-full bg-orange px-7 text-sm font-semibold text-white hover:bg-orange-dark',
     note: 'text-white/80',
   },
   // Homepage "The Daily Pype" card: white field, orange button underneath
