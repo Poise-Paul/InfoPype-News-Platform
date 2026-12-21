@@ -104,14 +104,28 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
                 <dd className="mt-1 text-[11px] opacity-70">Updates</dd>
               </div>
             </dl>
-            {settings.contactEmail && (
-              <a
-                href={`mailto:${settings.contactEmail}?subject=${encodeURIComponent(`Gist for ${section.name}`)}`}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[13px] font-semibold text-white hover:bg-ink-2"
-              >
-                Send us a gist <ArrowRight size={13} />
-              </a>
-            )}
+            <div className="flex flex-wrap gap-3">
+              {section.slug === "sports" && (
+                <Link
+                  href="/sports/livescore"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-[13px] font-semibold text-ink hover:bg-ink hover:text-white"
+                >
+                  <span
+                    aria-hidden
+                    className="size-2 animate-pulse rounded-full bg-breaking"
+                  />
+                  Livescores
+                </Link>
+              )}
+              {settings.contactEmail && (
+                <a
+                  href={`mailto:${settings.contactEmail}?subject=${encodeURIComponent(`Gist for ${section.name}`)}`}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[13px] font-semibold text-white hover:bg-ink-2"
+                >
+                  Send us a gist <ArrowRight size={13} />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </header>

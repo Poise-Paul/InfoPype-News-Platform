@@ -9,26 +9,49 @@ import { NewsletterForm } from './NewsletterForm'
 import { SocialPills } from './Social'
 import { CurrentYear } from './TimeAgo'
 
-function Column({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+type FooterLink = { label: string; href: string }
+
+function Links({ links }: { links: FooterLink[] }) {
+  return (
+    <ul className="mt-3 space-y-2 text-[13px] text-white/70">
+      {links.map((l) => (
+        <li key={l.href + l.label}>
+          {l.href.startsWith('mailto:') ? (
+            <a href={l.href} className="hover:text-white">
+              {l.label}
+            </a>
+          ) : (
+            <Link href={l.href} className="hover:text-white">
+              {l.label}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Column({ title, links }: { title: string; links: FooterLink[] }) {
   if (!links.length) return null
   return (
     <div>
       <h2 className="kicker text-orange">{title}</h2>
-      <ul className="mt-3 space-y-2 text-[13px] text-white/70">
-        {links.map((l) => (
-          <li key={l.href + l.label}>
-            {l.href.startsWith('mailto:') ? (
-              <a href={l.href} className="hover:text-white">
-                {l.label}
-              </a>
-            ) : (
-              <Link href={l.href} className="hover:text-white">
-                {l.label}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
+      <Links links={links} />
+    </div>
+  )
+}
+
+/** All the categories under one heading, shared evenly between two columns. */
+function Categories({ links }: { links: FooterLink[] }) {
+  if (!links.length) return null
+  const half = Math.ceil(links.length / 2)
+  return (
+    <div className="col-span-2">
+      <h2 className="kicker text-orange">InfoPype Categories</h2>
+      <div className="grid grid-cols-2 gap-8">
+        <Links links={links.slice(0, half)} />
+        <Links links={links.slice(half)} />
+      </div>
     </div>
   )
 }
@@ -66,8 +89,7 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
     getPageLinks().catch(() => []),
   ])
   const all = [...nav.main, ...nav.more].map((s) => ({ label: s.name, href: `/${s.slug}` }))
-  const sections = [{ label: 'Hot & Trending', href: '/trending' }, ...all.slice(0, 4)]
-  const more = all.slice(4)
+  const categories = [{ label: 'Hot & Trending', href: '/trending' }, ...all]
   const mail = settings.contactEmail ? `mailto:${settings.contactEmail}` : null
   // Published pages from the admin (Content → Pages), in the column and order chosen there.
   const pageLinks = (col: 'infopype' | 'legal') =>
@@ -104,8 +126,7 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            <Column title="Sections" links={sections} />
-            <Column title="More" links={more} />
+            <Categories links={categories} />
             <Column title="InfoPype" links={company} />
             <Column title="Legal" links={legal} />
           </div>

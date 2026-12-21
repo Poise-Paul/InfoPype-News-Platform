@@ -3,7 +3,6 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { HUB } from "./editions";
-import { HIGHLIGHTLY_LEAGUES } from "./scoreLeagues";
 import type {
   Edition,
   LexicalNode,
@@ -394,23 +393,30 @@ export async function getSettings(): Promise<SiteSettings> {
     },
     liveScores: {
       enabled: s.liveScoresEnabled !== false,
-      // Highlightly competition IDs: the listed choices converted, then the admin's own extra IDs.
-      leagues: [
-        ...((s.liveScoresLeagues as string[] | undefined)?.length
-          ? (s.liveScoresLeagues as string[])
-          : ["399", "6", "29", "12", "39", "2"]
-        ).map((v) => HIGHLIGHTLY_LEAGUES[v] ?? 0),
-        ...String(s.liveScoresExtraLeagues ?? "")
-          .split(/[\s,]+/)
-          .map((v) => Number.parseInt(v, 10)),
-      ].filter(
-        (n, i, all) => Number.isFinite(n) && n > 0 && all.indexOf(n) === i,
-      ),
       max: Math.min(6, Math.max(1, Number(s.liveScoresMax) || 3)),
-      // How often to check while a chosen match is on (seconds). Quiet times are handled in liveScores.ts.
-      refreshSeconds: Math.max(60, Number(s.liveScoresRefresh) || 900),
     },
   };
+}
+
+// ---------- Football scores ----------
+
+/** One competition's matches today, as the admin keeps them (see the admin's lib/liveScores.ts). */
+export type ScoreDay = { id: number; fixtures: Record<string, unknown>[] };
+
+/**
+ * Today's matches in the competitions chosen in the admin. The admin asks Highlightly and keeps one
+ * copy for every copy of this site, so this costs no Highlightly requests. Null when unreachable.
+ */
+export async function getLiveScoreDays(): Promise<{
+  enabled: boolean;
+  max: number;
+  leagues: ScoreDay[];
+} | null> {
+  try {
+    return await cms("/public/live-scores");
+  } catch {
+    return null;
+  }
 }
 
 // ---------- Stories ----------

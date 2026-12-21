@@ -159,16 +159,43 @@ export function AdSlot({
     />
   );
 
-  // Homepage strip under the menu: one line of text, a different brand each turn.
+  // Strip under the menu: one bold line of text, a different brand each turn, with "Next" for the
+  // reader to move on themselves and the "Text ad" label on the right.
   if (placement === "home-text-strip") {
+    const skipTo = () =>
+      setTurn((n) => {
+        // The next turn showing a different advert (a Priority advert can have several turns in a row).
+        for (let k = 1; k < cycle.length; k++) {
+          const t = (n + k) % cycle.length;
+          if (rotation.ads[cycle[t].index] !== current) return t;
+        }
+        return n;
+      });
+    const others = new Set(cycle.map((t) => t.index)).size > 1;
     return (
       <aside
         ref={boxRef}
-        aria-label="Sponsored"
+        aria-label="Text ad"
         className={`border-b border-orange/15 bg-orange-soft ${className}`}
       >
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
-          {body(current)}
+        <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 sm:px-5">
+          <div className="min-w-0 flex-1">{body(current)}</div>
+          <div className="flex shrink-0 items-center gap-2">
+            {others && (
+              <button
+                type="button"
+                onClick={skipTo}
+                aria-label="Next text ad"
+                className="inline-flex h-7 items-center gap-1 rounded-full border border-orange/30 bg-white px-2.5 text-[11px] font-bold text-ink hover:border-orange hover:text-orange"
+              >
+                <span className="hidden sm:inline">Next</span>
+                <span aria-hidden>›</span>
+              </button>
+            )}
+            <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-orange uppercase">
+              Text ad
+            </span>
+          </div>
         </div>
       </aside>
     );
@@ -252,11 +279,8 @@ function AdBody({ ad, placement, playing, alone, onDone }: BodyProps) {
         href={ad.clickUrl}
         target="_blank"
         rel="sponsored noopener"
-        className="ad-turn group flex min-h-12 items-center justify-center gap-3 py-2.5 text-[13px] font-semibold text-ink"
+        className="ad-turn group flex min-h-12 items-center justify-center gap-3 py-2.5 text-[13.5px] font-extrabold tracking-[0.01em] text-ink"
       >
-        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] text-orange uppercase">
-          Sponsored
-        </span>
         <span className="min-w-0 line-clamp-2 group-hover:text-orange sm:truncate">
           {ad.headline}
           {ad.advertiser && (

@@ -11,6 +11,7 @@ import { storyHref } from "@/lib/links";
 
 import { HeaderTextAd } from "./HeaderTextAd";
 import { EditionSwitcher } from "./EditionSwitcher";
+import { FxRates } from "./FxRates";
 import { LocalClock } from "./LocalClock";
 import { Menu, Search } from "./icons";
 import { NavBar } from "./NavBar";
@@ -18,7 +19,7 @@ import { SocialIcons } from "./Social";
 import { TodayDate } from "./TodayDate";
 import { Wordmark } from "./Wordmark";
 
-/** Dark breaking bar, logo + search + briefing button, then the section menu (Figma header). */
+/** Dark breaking bar, logo + search + rates + Livescore button, then the section menu (Figma header). */
 async function Ticker({
   edition,
   fallback,
@@ -134,6 +135,10 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
             </label>
           </form>
           <div className="ml-auto flex items-center gap-2">
+            {/* Naira / dollar / pound today, on wide screens */}
+            <Suspense fallback={null}>
+              <FxRates className="hidden lg:flex" />
+            </Suspense>
             {/* The reader's own time, between the search box and the country picker */}
             <LocalClock className="mr-2 hidden lg:flex" />
             {/* Country picker: here on computers, in the top bar on phones */}
@@ -142,12 +147,14 @@ export async function SiteHeader({ edition }: { edition: Promise<string> }) {
                 <CountryMenu edition={edition} tone="light" />
               </Suspense>
             </div>
-            <a
-              href="#newsletter"
-              className="hidden h-9 items-center rounded-md bg-orange px-4 text-[12.5px] font-semibold text-white hover:bg-orange-dark md:inline-flex"
+            {/* Today's football (the Daily Briefing sign-up is further down the homepage and in the footer) */}
+            <Link
+              href="/sports/livescore"
+              className="hidden h-9 items-center gap-2 rounded-md bg-orange px-4 text-[12.5px] font-semibold text-white hover:bg-orange-dark md:inline-flex"
             >
-              Get Daily Briefing
-            </a>
+              <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-white" />
+              Livescore
+            </Link>
             <Link
               href="/search"
               aria-label="Search"

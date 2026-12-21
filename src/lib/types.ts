@@ -109,12 +109,10 @@ export type SiteSettings = {
       string
     >
   >;
-  /** Live scores box (admin → Site settings → Live scores). leagues are Highlightly competition IDs, most important first. */
+  /** Live scores box (admin → Site settings → Live scores). The scores themselves come from the admin. */
   liveScores: {
     enabled: boolean;
-    leagues: number[];
     max: number;
-    refreshSeconds: number;
   };
 };
 
