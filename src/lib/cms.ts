@@ -422,13 +422,15 @@ export async function getLiveScoreDays(): Promise<{
 }
 
 /**
- * One past day's matches (yyyy-mm-dd, Lagos), as the admin saved them. `pending`: some final scores
- * aren't saved yet. `inRange`: false outside the days the admin keeps. Null when unreachable.
+ * One past day's matches or tomorrow's fixtures (yyyy-mm-dd, Lagos), as the admin saved them.
+ * `pending`: some aren't saved yet. `inRange`: false outside the days the admin keeps. Null when unreachable.
  */
 export async function getLiveScoreDay(date: string): Promise<{
   enabled: boolean;
   day: string;
   inRange: boolean;
+  /** Tomorrow's fixtures. */
+  ahead?: boolean;
   pending: boolean;
   leagues: ScoreDay[];
 } | null> {

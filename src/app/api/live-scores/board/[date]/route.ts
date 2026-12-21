@@ -3,7 +3,7 @@ import { connection, NextResponse } from "next/server";
 import { getScoreBoardOn } from "@/lib/liveScores";
 
 /**
- * A past day's matches for the Livescore page's date picker: /api/live-scores/board/2026-12-20.
+ * A past day's matches or tomorrow's fixtures, for the Livescore page's date picker: /api/live-scores/board/2026-12-20.
  * The date is in the path, not the query, because Netlify's cache ignores most of the query string.
  */
 export async function GET(
@@ -19,7 +19,7 @@ export async function GET(
     board ?? { competitions: [], anyLive: false, off: board === null, day: date },
     {
       headers: {
-        "cache-control": board?.pending === false
+        "cache-control": board?.pending === false && !board.ahead
           ? "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
           : "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
       },

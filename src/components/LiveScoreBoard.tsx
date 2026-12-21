@@ -26,6 +26,7 @@ type Board = {
   waiting?: boolean;
   day?: string;
   pending?: boolean;
+  ahead?: boolean;
   outOfRange?: boolean;
 };
 
@@ -47,7 +48,7 @@ const format = (day: string, opts: Intl.DateTimeFormatOptions) =>
   );
 
 /**
- * The /sports/livescore list: one card per competition, for today or a past day picked above it
+ * The /sports/livescore list: one card per competition, for today, tomorrow or a past day picked above it
  * (the last month). Today refreshes every minute while a match is live, every 5 minutes otherwise,
  * and not while the tab is hidden. The picked day is kept in the address (#2026-12-20), so it can
  * be shared.
@@ -65,7 +66,8 @@ export function LiveScoreBoard() {
     const fromHash = window.location.hash.slice(1);
     if (
       DAY_RE.test(fromHash) &&
-      fromHash < now &&
+      fromHash !== now &&
+      fromHash <= addDays(now, 1) &&
       fromHash >= addDays(now, -HISTORY_DAYS)
     )
       setDay(fromHash);
@@ -97,8 +99,8 @@ export function LiveScoreBoard() {
           if (!alive) return;
           setBoard(data);
           if (data.anyLive) next = 60_000;
-          // A past day doesn't change once its final scores are in.
-          if (day && !data.pending) next = null;
+          // A past day doesn't change once its final scores are in; tomorrow's kick-offs might.
+          if (day && !data.pending && !data.ahead) next = null;
         } catch {
           // keep what we have and try again later
         }
@@ -123,7 +125,10 @@ export function LiveScoreBoard() {
   return (
     <>
       {today && <DayPicker today={today} day={day ?? today} onPick={pick} />}
-      <BoardBody board={board} past={day !== null} />
+      <BoardBody
+        board={board}
+        when={!day || !today ? "today" : day > today ? "tomorrow" : "past"}
+      />
     </>
   );
 }
@@ -152,13 +157,17 @@ function DayPicker({
     )
       box.scrollLeft = left + on.offsetWidth - box.clientWidth;
   }, [day]);
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const tomorrow = addDays(today, 1);
+  // The last 6 days, today and tomorrow.
+  const week = Array.from({ length: 8 }, (_, i) => addDays(today, i - 6));
   const label = (d: string) =>
     d === today
       ? "Today"
-      : d === addDays(today, -1)
-        ? "Yesterday"
-        : format(d, { weekday: "short", day: "numeric" });
+      : d === tomorrow
+        ? "Tomorrow"
+        : d === addDays(today, -1)
+          ? "Yesterday"
+          : format(d, { weekday: "short", day: "numeric" });
   const arrow =
     "grid size-9 shrink-0 place-items-center rounded-full border border-line bg-white text-[15px] hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-35";
 
@@ -198,7 +207,7 @@ function DayPicker({
           type="button"
           className={arrow}
           aria-label="Next day"
-          disabled={day >= today}
+          disabled={day >= tomorrow}
           onClick={() => onPick(addDays(day, 1))}
         >
           ›
@@ -210,7 +219,7 @@ function DayPicker({
             type="date"
             value={day}
             min={first}
-            max={today}
+            max={tomorrow}
             onChange={(e) =>
               DAY_RE.test(e.target.value) && onPick(e.target.value)
             }
@@ -222,18 +231,26 @@ function DayPicker({
       <p className="mt-4 text-[15px] font-bold">
         {day === today
           ? "Today"
-          : format(day, {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
+          : day === tomorrow
+            ? `Tomorrow, ${format(day, { weekday: "long", day: "numeric", month: "long" })}`
+            : format(day, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
       </p>
     </div>
   );
 }
 
-function BoardBody({ board, past }: { board: Board | null; past: boolean }) {
+function BoardBody({
+  board,
+  when,
+}: {
+  board: Board | null;
+  when: "today" | "past" | "tomorrow";
+}) {
   if (!board)
     return (
       <div className="mt-4 grid gap-6 lg:grid-cols-2" aria-busy="true">
@@ -249,23 +266,29 @@ function BoardBody({ board, past }: { board: Board | null; past: boolean }) {
       <p className="mt-4 rounded-[14px] border border-line bg-white px-6 py-10 text-center text-[14px] text-body">
         {board.off
           ? "Live scores aren't available right now. Please check back later."
-          : past
-            ? board.outOfRange
-              ? `We keep results for the last ${HISTORY_DAYS} days.`
-              : board.pending
-                ? "Results for this day are being added. Please check back tomorrow."
-                : "No matches on this day in the competitions we follow."
-            : board.waiting
-              ? "Today's scores are on their way. Please check back a little later."
-              : "No matches today in the competitions we follow. Check back tomorrow."}
+          : when === "tomorrow"
+            ? board.pending
+              ? "Tomorrow's fixtures are on their way. Please check back later."
+              : "No matches tomorrow in the competitions we follow."
+            : when === "past"
+              ? board.outOfRange
+                ? `We keep results for the last ${HISTORY_DAYS} days.`
+                : board.pending
+                  ? "Results for this day are being added. Please check back tomorrow."
+                  : "No matches on this day in the competitions we follow."
+              : board.waiting
+                ? "Today's scores are on their way. Please check back a little later."
+                : "No matches today in the competitions we follow. Check back tomorrow."}
       </p>
     );
 
   return (
     <>
-      {past && board.pending && (
+      {when !== "today" && board.pending && (
         <p className="mt-4 text-[13px] text-muted">
-          Some results for this day are still being added.
+          {when === "tomorrow"
+            ? "More of tomorrow's fixtures are still being added."
+            : "Some results for this day are still being added."}
         </p>
       )}
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">

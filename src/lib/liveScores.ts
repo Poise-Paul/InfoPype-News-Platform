@@ -44,8 +44,10 @@ export type ScoreBoard = {
   waiting?: boolean;
   /** A past day: yyyy-mm-dd (Lagos). */
   day?: string;
-  /** A past day whose final scores aren't all saved yet. */
+  /** A past day whose final scores (or tomorrow, whose fixtures) aren't all saved yet. */
   pending?: boolean;
+  /** Tomorrow's fixtures. */
+  ahead?: boolean;
   /** A past day further back than the site keeps. */
   outOfRange?: boolean;
 };
@@ -164,13 +166,13 @@ const order: Record<MatchState, number> = {
   off: 3,
 };
 
-/** A past day's saved copy: final days are kept an hour, days still being filled in 5 minutes. */
+/** A past day's (or tomorrow's) saved copy: final days are kept an hour, others 5 minutes. */
 async function savedDay(date: string) {
   "use cache";
   cacheTag("live-scores");
   const day = await getLiveScoreDay(date);
   cacheLife(
-    day && !day.pending
+    day && !day.pending && !day.ahead
       ? { stale: 300, revalidate: 3600, expire: 86400 }
       : { stale: 60, revalidate: 300, expire: 3600 },
   );
@@ -215,7 +217,7 @@ export async function getScoreBoard(): Promise<ScoreBoard | null> {
   };
 }
 
-/** A past day's matches (yyyy-mm-dd, Lagos), for the Livescore page's date picker. */
+/** A past day's matches or tomorrow's fixtures (yyyy-mm-dd, Lagos), for the date picker. */
 export async function getScoreBoardOn(date: string): Promise<ScoreBoard | null> {
   const saved = await savedDay(date).catch(() => null);
   if (!saved?.enabled) return null;
@@ -224,6 +226,7 @@ export async function getScoreBoardOn(date: string): Promise<ScoreBoard | null> 
     anyLive: false,
     day: date,
     pending: saved.pending,
+    ahead: saved.ahead === true,
     outOfRange: !saved.inRange,
   };
 }
