@@ -104,7 +104,6 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
   ])
   const all = [...nav.main, ...nav.more].map((s) => ({ label: s.name, href: `/${s.slug}` }))
   const categories = [{ label: 'Hot & Trending', href: '/trending' }, ...all]
-  const mail = settings.contactEmail ? `mailto:${settings.contactEmail}` : null
   // Published pages from the admin (Content → Pages), in the column and order chosen there.
   const pageLinks = (col: 'infopype' | 'legal') =>
     pages.filter((p) => p.footer === col).map((p) => ({ label: p.title, href: `/info/${p.slug}` }))
@@ -112,14 +111,10 @@ export async function SiteFooter({ edition }: { edition: Promise<string> }) {
   // Figma order: About us · Advertise · Careers · Send a gist · Contact
   const company = [
     ...(firstPage ? [firstPage] : []),
-    ...(mail ? [{ label: 'Advertise', href: `${mail}?subject=Advertising` }] : []),
+    { label: 'Advertise', href: '/contact#advertising' },
     ...morePages,
-    ...(mail
-      ? [
-          { label: 'Send a gist', href: `${mail}?subject=I%20have%20a%20gist` },
-          { label: 'Contact', href: mail },
-        ]
-      : []),
+    { label: 'Send a gist', href: '/send-a-gist' },
+    { label: 'Contact', href: '/contact' },
   ]
   const legal = pageLinks('legal')
 

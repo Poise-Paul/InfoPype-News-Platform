@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ArrowRight } from "@/components/icons";
 import { SectionSkeleton } from "@/components/Skeletons";
 import { StoryGrid } from "@/components/StoryGrid";
-import { getSection, getSectionStories, getSettings } from "@/lib/cms";
+import { getSection, getSectionStories } from "@/lib/cms";
 import { formatCount } from "@/lib/format";
 import { sectionColor } from "@/lib/sectionColors";
 
@@ -37,10 +37,7 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
 
   const page = Math.max(1, Number.parseInt(String(sp.page ?? "1"), 10) || 1);
   const sort = sp.sort === "popular" ? "popular" : "latest";
-  const [list, settings] = await Promise.all([
-    getSectionStories(edition, section.id, page, PER_PAGE, sort),
-    getSettings(),
-  ]);
+  const list = await getSectionStories(edition, section.id, page, PER_PAGE, sort);
   const color = sectionColor(section.slug);
   const href = (n: number, s = sort) => {
     const q = new URLSearchParams();
@@ -117,14 +114,12 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
                   Livescores
                 </Link>
               )}
-              {settings.contactEmail && (
-                <a
-                  href={`mailto:${settings.contactEmail}?subject=${encodeURIComponent(`Gist for ${section.name}`)}`}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[13px] font-semibold text-white hover:bg-ink-2"
-                >
-                  Send us a gist <ArrowRight size={13} />
-                </a>
-              )}
+              <Link
+                href="/send-a-gist"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[13px] font-semibold text-white hover:bg-ink-2"
+              >
+                Send us a gist <ArrowRight size={13} />
+              </Link>
             </div>
           </div>
         </div>

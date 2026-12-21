@@ -82,9 +82,6 @@ async function HomeContent({
   const trendingRow = (trending.length ? trending : breaking)
     .filter((s) => s.id !== lead.id)
     .slice(0, 4);
-  const reportHref = settings?.contactEmail
-    ? `mailto:${settings.contactEmail}?subject=${encodeURIComponent("I have a report")}`
-    : null;
 
   const blocks: Block[] = (
     await Promise.all(
@@ -192,7 +189,7 @@ async function HomeContent({
               </section>
             )}
             <DailyPypeCard />
-            {reportHref && <ReportCard href={reportHref} />}
+            <ReportCard href="/send-a-gist" />
           </aside>
         </section>
       </div>
@@ -451,7 +448,7 @@ function MoreButton({
 /** "Do you have a report?" box in the sidebar: opens an email to the newsroom. */
 function ReportCard({ href }: { href: string }) {
   return (
-    <a
+    <Link
       href={href}
       className="group block rounded-md border border-dashed border-orange/50 bg-white p-5 text-center transition-colors hover:border-orange hover:bg-orange-soft"
     >
@@ -464,6 +461,6 @@ function ReportCard({ href }: { href: string }) {
       <span className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-orange px-4 text-[12.5px] font-semibold text-white group-hover:bg-orange-dark">
         Click to share it here <span aria-hidden>→</span>
       </span>
-    </a>
+    </Link>
   );
 }
