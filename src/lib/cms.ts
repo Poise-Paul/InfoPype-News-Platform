@@ -421,6 +421,24 @@ export async function getLiveScoreDays(): Promise<{
   }
 }
 
+/**
+ * One past day's matches (yyyy-mm-dd, Lagos), as the admin saved them. `pending`: some final scores
+ * aren't saved yet. `inRange`: false outside the days the admin keeps. Null when unreachable.
+ */
+export async function getLiveScoreDay(date: string): Promise<{
+  enabled: boolean;
+  day: string;
+  inRange: boolean;
+  pending: boolean;
+  leagues: ScoreDay[];
+} | null> {
+  try {
+    return await cms(`/public/live-scores?${qs({ date })}`);
+  } catch {
+    return null;
+  }
+}
+
 // ---------- Stories ----------
 
 export async function getStory(slug: string): Promise<Story | null> {

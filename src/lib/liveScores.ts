@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { getLiveScoreDays } from "./cms";
+import { getLiveScoreDay, getLiveScoreDays, type ScoreDay } from "./cms";
 
 /**
  * Today's football matches, for the homepage Sports box and the /sports/livescore page.
@@ -38,7 +38,20 @@ export type Competition = {
   logo: string | null;
   matches: Match[];
 };
-export type ScoreBoard = { competitions: Competition[]; anyLive: boolean; waiting?: boolean };
+export type ScoreBoard = {
+  competitions: Competition[];
+  anyLive: boolean;
+  waiting?: boolean;
+  /** A past day: yyyy-mm-dd (Lagos). */
+  day?: string;
+  /** A past day whose final scores aren't all saved yet. */
+  pending?: boolean;
+  /** A past day further back than the site keeps. */
+  outOfRange?: boolean;
+};
+
+/** How far back the Livescore page's date picker goes (the admin keeps the same). */
+export const HISTORY_DAYS = 31;
 
 type Fixture = {
   id: number;
@@ -151,11 +164,22 @@ const order: Record<MatchState, number> = {
   off: 3,
 };
 
-/** Every chosen competition with matches today, most important first: for /sports/livescore. */
-export async function getScoreBoard(): Promise<ScoreBoard | null> {
-  const saved = await savedDays().catch(() => null);
-  if (!saved?.enabled) return null;
-  const competitions = saved.leagues.flatMap((day) => {
+/** A past day's saved copy: final days are kept an hour, days still being filled in 5 minutes. */
+async function savedDay(date: string) {
+  "use cache";
+  cacheTag("live-scores");
+  const day = await getLiveScoreDay(date);
+  cacheLife(
+    day && !day.pending
+      ? { stale: 300, revalidate: 3600, expire: 86400 }
+      : { stale: 60, revalidate: 300, expire: 3600 },
+  );
+  return day;
+}
+
+/** One card per competition that has matches, most important competition first. */
+function competitionsOf(leagues: ScoreDay[]): Competition[] {
+  return leagues.flatMap((day) => {
     const fixtures = day.fixtures as unknown as Fixture[];
     if (!fixtures.length) return [];
     // Live first, then the rest of the day by kick-off.
@@ -175,12 +199,32 @@ export async function getScoreBoard(): Promise<ScoreBoard | null> {
       },
     ];
   });
+}
+
+/** Every chosen competition with matches today, most important first: for /sports/livescore. */
+export async function getScoreBoard(): Promise<ScoreBoard | null> {
+  const saved = await savedDays().catch(() => null);
+  if (!saved?.enabled) return null;
+  const competitions = competitionsOf(saved.leagues);
   return {
     competitions,
     waiting: !competitions.length && saved.waiting === true,
     anyLive: competitions.some((c) =>
       c.matches.some((m) => m.state === "live"),
     ),
+  };
+}
+
+/** A past day's matches (yyyy-mm-dd, Lagos), for the Livescore page's date picker. */
+export async function getScoreBoardOn(date: string): Promise<ScoreBoard | null> {
+  const saved = await savedDay(date).catch(() => null);
+  if (!saved?.enabled) return null;
+  return {
+    competitions: competitionsOf(saved.leagues),
+    anyLive: false,
+    day: date,
+    pending: saved.pending,
+    outOfRange: !saved.inRange,
   };
 }
 
