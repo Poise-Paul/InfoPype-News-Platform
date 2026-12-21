@@ -5,16 +5,18 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getSettings } from "./cms";
 
 /**
- * Today's football scores for the homepage Sports block, from API-Football (api-sports.io).
+ * Today's football scores for the homepage Sports block, from Highlightly (highlightly.net, free plan:
+ * 100 requests a day, reset at midnight UTC).
  *
- * One request fetches every match of the day and is cached on the server. How long the copy is kept
- * depends on what's happening (see nextCheck):
- *   - one of the chosen competitions has a match on → the admin's interval (every minute on a paid plan)
- *   - a chosen match kicks off soon → wake up at kick-off
- *   - otherwise → every 30 minutes
- * and never faster than the requests left today allow (API-Football's daily allowance, shared by every
- * copy of the site using the same key). Visitors only ever read the cached copy, so traffic never adds
- * requests. Failures are cached too, so an outage can't burn the allowance.
+ * Each chosen competition is asked for its matches of the day on its own, and that answer is cached on
+ * the server for as long as nothing can change (see nextCheck):
+ *   - a match is on → the admin's interval (15 minutes on the free plan)
+ *   - the next match kicks off later → until kick-off
+ *   - no more matches today → until the end of the day, at most 6 hours (a few requests a day for a
+ *     quiet competition)
+ * and never faster than the requests left today allow (shared by every copy of the site using the same
+ * key). Visitors only ever read the cached copies, so traffic never adds requests. Failures are cached
+ * too, so an outage can't burn the allowance.
  */
 
 export type Match = {
@@ -36,31 +38,38 @@ type Fixture = {
   leagueId: number;
   league: string;
   date: string;
+  /** Highlightly's state.description, e.g. "Second half". */
   status: string;
-  elapsed: number | null;
-  extra: number | null;
+  /** Minute of play. */
+  clock: number | null;
   home: string;
   away: string;
   homeGoals: number | null;
   awayGoals: number | null;
 };
 
-const API = "https://v3.football.api-sports.io";
+const API = "https://soccer.highlightly.net";
 const ZONE = "Africa/Lagos";
 
+// Highlightly's match states (state.description).
 const LIVE = new Set([
-  "1H",
-  "HT",
-  "2H",
-  "ET",
-  "BT",
-  "P",
-  "SUSP",
-  "INT",
-  "LIVE",
+  "First half",
+  "Half time",
+  "Second half",
+  "Extra time",
+  "Break time",
+  "Penalties",
+  "Suspended",
+  "Interrupted",
+  "In progress",
 ]);
-const DONE = new Set(["FT", "AET", "PEN"]);
-const UPCOMING = new Set(["NS", "TBD"]);
+const DONE = new Set([
+  "Finished",
+  "Finished after extra time",
+  "Finished after penalties",
+  "Awarded",
+]);
+const UPCOMING = new Set(["Not started", "To be announced"]);
 
 const lagosDate = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(new Date()); // YYYY-MM-DD
@@ -71,8 +80,10 @@ const kickoff = (iso: string) =>
     minute: "2-digit",
   }).format(new Date(iso));
 
-/** Between checks when nothing in the chosen competitions is on, and after a failed request. */
-const QUIET_SECONDS = 30 * 60;
+/** After a failed request. */
+const RETRY_SECONDS = 30 * 60;
+/** Longest a competition's day is kept without asking again (in case a match is moved to today). */
+const LONGEST_SECONDS = 6 * 60 * 60;
 /** Requests kept back from the daily allowance, for emergencies. */
 const SPARE_REQUESTS = 5;
 
@@ -82,50 +93,54 @@ type DayResult = {
   remaining: number | null;
 };
 
-/** Every match on one day, cached for as long as nextCheck says. */
-async function fetchDay(
+/** One competition's matches on one day, cached for as long as nextCheck says. */
+async function fetchLeagueDay(
+  leagueId: number,
   date: string,
-  leagues: number[],
   liveSeconds: number,
 ): Promise<{ fixtures: Fixture[]; error: string | null }> {
   "use cache";
   cacheTag("live-scores");
 
-  const result = await requestDay(date);
-  const seconds = nextCheck(result, new Set(leagues), liveSeconds);
+  const result = await requestLeagueDay(leagueId, date);
+  const seconds = nextCheck(result, liveSeconds);
   cacheLife({ stale: 30, revalidate: seconds, expire: seconds * 4 });
   if (process.env.NODE_ENV === "development") {
     console.info(
-      `[live-scores] fetched ${date} · ${result.remaining ?? "?"} requests left today · next check in ${seconds}s`,
+      `[live-scores] competition ${leagueId} on ${date}: ${result.error ?? `${result.fixtures.length} matches`} · ${result.remaining ?? "?"} requests left today · next check in ${seconds}s`,
     );
   }
   return { fixtures: result.fixtures, error: result.error };
 }
 
-/** How many seconds to keep this copy before asking API-Football again. */
+/** How many seconds to keep this competition's day before asking Highlightly again. */
 function nextCheck(
   { fixtures, error, remaining }: DayResult,
-  leagues: Set<number>,
   liveSeconds: number,
 ) {
   const now = Date.now();
-  let seconds = QUIET_SECONDS;
+  // Nothing more to come today: keep it until the end of the day (Lagos).
+  const endOfDay = (() => {
+    const [y, m, d] = lagosDate().split("-").map(Number);
+    // Lagos is UTC+1 all year: its midnight is 23:00 UTC the day before.
+    return (Date.UTC(y, m - 1, d + 1) - 60 * 60 * 1000 - now) / 1000;
+  })();
+  let seconds = error ? RETRY_SECONDS : Math.min(LONGEST_SECONDS, endOfDay);
   if (!error) {
     for (const f of fixtures) {
-      if (!leagues.has(f.leagueId)) continue;
       if (LIVE.has(f.status)) {
         seconds = liveSeconds;
         break;
       }
-      if (f.status === "NS") {
+      if (UPCOMING.has(f.status)) {
         const untilKickoff = (Date.parse(f.date) - now) / 1000;
-        // Coming up: wake at kick-off. Kick-off passed but not started yet (late start): keep watching for 30 min.
-        if (untilKickoff > -30 * 60)
+        // Coming up: wake at kick-off. Kick-off passed but not started (late start): keep watching for an hour.
+        if (untilKickoff > -60 * 60)
           seconds = Math.min(seconds, Math.max(liveSeconds, untilKickoff));
       }
     }
   }
-  // Safety: spread the requests left today evenly until the allowance resets (midnight UTC).
+  // Safety: spread the requests left today until the allowance resets (midnight UTC).
   if (remaining != null) {
     const midnight = new Date(now);
     midnight.setUTCHours(24, 0, 0, 0);
@@ -136,21 +151,33 @@ function nextCheck(
   return Math.max(60, Math.round(seconds));
 }
 
-async function requestDay(date: string): Promise<DayResult> {
-  const key = process.env.FOOTBALL_API_KEY;
+/** "2 - 1" → [2, 1] */
+function goals(score: unknown): [number | null, number | null] {
+  const m = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(String(score ?? ""));
+  return m ? [Number(m[1]), Number(m[2])] : [null, null];
+}
+
+async function requestLeagueDay(
+  leagueId: number,
+  date: string,
+): Promise<DayResult> {
+  const key = process.env.HIGHLIGHTLY_API_KEY;
   if (!key)
     return {
       fixtures: [],
-      error: "FOOTBALL_API_KEY is not set",
+      error: "HIGHLIGHTLY_API_KEY is not set",
       remaining: null,
     };
   try {
-    const res = await fetch(
-      `${API}/fixtures?date=${date}&timezone=${encodeURIComponent(ZONE)}`,
-      {
-        headers: { "x-apisports-key": key, accept: "application/json" },
-      },
-    );
+    const q = new URLSearchParams({
+      leagueId: String(leagueId),
+      date,
+      timezone: ZONE,
+    });
+    const res = await fetch(`${API}/matches?${q}`, {
+      headers: { "x-rapidapi-key": key, accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    });
     const left = res.headers.get("x-ratelimit-requests-remaining");
     const remaining =
       left != null && left !== "" && Number.isFinite(Number(left))
@@ -158,29 +185,27 @@ async function requestDay(date: string): Promise<DayResult> {
         : null;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const json: any = await res.json().catch(() => null);
-    const errors = json?.errors;
-    const hasErrors = Array.isArray(errors)
-      ? errors.length > 0
-      : errors && Object.keys(errors).length > 0;
-    if (!res.ok || !json || hasErrors) {
-      const error = `API-Football ${res.status}: ${JSON.stringify(errors ?? json ?? "no body")}`;
+    if (!res.ok || !json || !Array.isArray(json.data)) {
+      const error = `Highlightly ${res.status}: ${JSON.stringify(json?.message ?? json?.error ?? json ?? "no body").slice(0, 300)}`;
       console.warn("[live-scores]", error);
       return { fixtures: [], error, remaining };
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const fixtures: Fixture[] = (json.response ?? []).map((f: any) => ({
-      id: f.fixture?.id,
-      leagueId: f.league?.id,
-      league: f.league?.name ?? "",
-      date: f.fixture?.date,
-      status: f.fixture?.status?.short ?? "",
-      elapsed: f.fixture?.status?.elapsed ?? null,
-      extra: f.fixture?.status?.extra ?? null,
-      home: f.teams?.home?.name ?? "",
-      away: f.teams?.away?.name ?? "",
-      homeGoals: f.goals?.home ?? null,
-      awayGoals: f.goals?.away ?? null,
-    }));
+    const fixtures: Fixture[] = json.data.map((f: any) => {
+      const [homeGoals, awayGoals] = goals(f.state?.score?.current);
+      return {
+        id: f.id,
+        leagueId: f.league?.id ?? leagueId,
+        league: f.league?.name ?? "",
+        date: f.date,
+        status: f.state?.description ?? "",
+        clock: typeof f.state?.clock === "number" ? f.state.clock : null,
+        home: f.homeTeam?.name ?? "",
+        away: f.awayTeam?.name ?? "",
+        homeGoals,
+        awayGoals,
+      };
+    });
     return { fixtures, error: null, remaining };
   } catch (e) {
     console.warn("[live-scores] request failed", e);
@@ -195,31 +220,42 @@ const stateOf = (status: string): Match["state"] | null =>
       ? "done"
       : UPCOMING.has(status)
         ? "upcoming"
-        : null;
+        : null; // postponed, cancelled, abandoned: left out
 
 function labelOf(f: Fixture, state: Match["state"]) {
   if (state === "upcoming") return kickoff(f.date);
-  if (state === "done") return f.status; // FT · AET · PEN
-  if (f.status === "HT") return "HT";
-  if (f.status === "BT") return "ET";
-  if (f.status === "P") return "Pens";
-  if (f.status === "SUSP" || f.status === "INT") return "Stop";
-  return f.elapsed != null
-    ? `${f.elapsed}${f.extra ? `+${f.extra}` : ""}'`
-    : "Live";
+  if (state === "done")
+    return f.status === "Finished after extra time"
+      ? "AET"
+      : f.status === "Finished after penalties"
+        ? "PEN"
+        : f.status === "Awarded"
+          ? "Awd"
+          : "FT";
+  if (f.status === "Half time") return "HT";
+  if (f.status === "Break time") return "ET";
+  if (f.status === "Penalties") return "Pens";
+  if (f.status === "Suspended" || f.status === "Interrupted") return "Stop";
+  return f.clock != null ? `${f.clock}'` : "Live";
 }
 
 /** The matches to show right now, or null when the box should be hidden. */
 export async function getLiveScores(): Promise<LiveScores | null> {
   const { liveScores: cfg } = await getSettings();
-  if (!cfg.enabled || !process.env.FOOTBALL_API_KEY || cfg.leagues.length === 0)
+  if (
+    !cfg.enabled ||
+    !process.env.HIGHLIGHTLY_API_KEY ||
+    cfg.leagues.length === 0
+  )
     return null;
 
-  const { fixtures } = await fetchDay(
-    lagosDate(),
-    cfg.leagues,
-    cfg.refreshSeconds,
+  const date = lagosDate();
+  const days = await Promise.all(
+    cfg.leagues.map((id) =>
+      fetchLeagueDay(id, date, cfg.refreshSeconds).catch(() => null),
+    ),
   );
+  const fixtures = days.flatMap((d) => d?.fixtures ?? []);
   const rank = new Map(cfg.leagues.map((id, i) => [id, i]));
   const order = { live: 0, done: 1, upcoming: 2 };
 
@@ -243,8 +279,8 @@ export async function getLiveScores(): Promise<LiveScores | null> {
       league: f.league,
       home: f.home,
       away: f.away,
-      homeGoals: f.homeGoals,
-      awayGoals: f.awayGoals,
+      homeGoals: state === "upcoming" ? null : f.homeGoals,
+      awayGoals: state === "upcoming" ? null : f.awayGoals,
       state,
       label: labelOf(f, state),
     }));

@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { HUB } from "./editions";
+import { HIGHLIGHTLY_LEAGUES } from "./scoreLeagues";
 import type {
   Edition,
   LexicalNode,
@@ -393,16 +394,18 @@ export async function getSettings(): Promise<SiteSettings> {
     },
     liveScores: {
       enabled: s.liveScoresEnabled !== false,
+      // Highlightly competition IDs: the listed choices converted, then the admin's own extra IDs.
       leagues: [
         ...((s.liveScoresLeagues as string[] | undefined)?.length
           ? (s.liveScoresLeagues as string[])
-          : ["399", "6", "29", "12", "39", "2"]),
-        ...String(s.liveScoresExtraLeagues ?? "").split(/[\s,]+/),
-      ]
-        .map((v) => Number.parseInt(v, 10))
-        .filter(
-          (n, i, all) => Number.isFinite(n) && n > 0 && all.indexOf(n) === i,
-        ),
+          : ["399", "6", "29", "12", "39", "2"]
+        ).map((v) => HIGHLIGHTLY_LEAGUES[v] ?? 0),
+        ...String(s.liveScoresExtraLeagues ?? "")
+          .split(/[\s,]+/)
+          .map((v) => Number.parseInt(v, 10)),
+      ].filter(
+        (n, i, all) => Number.isFinite(n) && n > 0 && all.indexOf(n) === i,
+      ),
       max: Math.min(6, Math.max(1, Number(s.liveScoresMax) || 3)),
       // How often to check while a chosen match is on (seconds). Quiet times are handled in liveScores.ts.
       refreshSeconds: Math.max(60, Number(s.liveScoresRefresh) || 900),

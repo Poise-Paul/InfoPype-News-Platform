@@ -109,7 +109,7 @@ export type SiteSettings = {
       string
     >
   >;
-  /** Live scores box (admin → Site settings → Live scores). leagues are API-Football league IDs, most important first. */
+  /** Live scores box (admin → Site settings → Live scores). leagues are Highlightly competition IDs, most important first. */
   liveScores: {
     enabled: boolean;
     leagues: number[];
