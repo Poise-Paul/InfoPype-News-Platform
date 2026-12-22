@@ -11,6 +11,8 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { getEditions, getLiveEditions } from '@/lib/cms'
 import { HUB, editionOrigin, ogLocale } from '@/lib/editions'
 
+/** After the name in the browser tab, Google and link previews (pages with their own title replace it). */
+const TAGLINE = 'Africa’s Focused Online News & Information Platform. Visit us today.'
 const DESCRIPTION =
   'InfoPype | Africa’s growing news platform. Get the latest news updates in the Globe, Politics, Business & Economy, Investment, Technology, Entertainment, Health & Wellness, Education, Sports, Career & Jobs, etc.'
 
@@ -27,9 +29,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[edition]'>): P
   const live = editions.filter((e) => e.active)
   return {
     metadataBase: new URL(editionOrigin(edition, here?.domain)),
-    title: here
-      ? { default: `InfoPype ${here.name} — News, gist and everything in between`, template: '%s | InfoPype' }
-      : { default: 'InfoPype — Africa’s news, gist and everything in between', template: '%s | InfoPype' },
+    title: { default: `InfoPype${here ? ` ${here.name}` : ''} | ${TAGLINE}`, template: '%s | InfoPype' },
     // The site's description in Google and link previews (pages with their own replace it).
     description: DESCRIPTION,
     openGraph: { siteName: 'InfoPype', type: 'website', description: DESCRIPTION, locale: ogLocale(edition, here?.language) },
