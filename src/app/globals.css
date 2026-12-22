@@ -155,6 +155,38 @@ body {
   }
 }
 
+/* "Advertise here" banner: letters arrive one by one, an orange wave passes twice, then all is still. */
+.call-letter {
+  animation:
+    call-in 0.4s ease-out backwards,
+    call-wave 2.4s ease-in-out 2;
+}
+.call-late {
+  animation: call-in 0.6s ease-out 0.7s backwards;
+}
+@keyframes call-in {
+  from {
+    fill-opacity: 0;
+  }
+}
+@keyframes call-wave {
+  0%,
+  40%,
+  80%,
+  100% {
+    fill: var(--color-ink);
+  }
+  60% {
+    fill: var(--color-orange);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-letter,
+  .call-late {
+    animation: none;
+  }
+}
+
 @keyframes ticker {
   from {
     transform: translateX(0);

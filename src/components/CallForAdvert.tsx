@@ -11,7 +11,7 @@ const HREF = "/contact#advertising";
 type Text = { x: number; y: number; size: number };
 type Layout = {
   anchor: "start" | "middle";
-  title: (Text & { lines: string[] })[];
+  title: Text & { lines: string[] };
   dims: Text;
   /** Button: x, y, width, height, text size. */
   button: [number, number, number, number, number];
@@ -20,49 +20,49 @@ type Layout = {
 const LAYOUTS: Record<string, Layout> = {
   "970x90": {
     anchor: "start",
-    title: [{ x: 40, y: 60, size: 42, lines: ["ADVERTISE HERE"] }],
-    dims: { x: 455, y: 53, size: 22 },
+    title: { x: 40, y: 57, size: 34, lines: ["Advertise here"] },
+    dims: { x: 306, y: 55, size: 18 },
     button: [748, 21, 184, 48, 18],
   },
   "728x90": {
     anchor: "start",
-    title: [{ x: 30, y: 58, size: 36, lines: ["ADVERTISE HERE"] }],
-    dims: { x: 372, y: 52, size: 19 },
+    title: { x: 30, y: 55, size: 30, lines: ["Advertise here"] },
+    dims: { x: 264, y: 53, size: 16 },
     button: [540, 22, 160, 46, 16],
   },
   "560x150": {
     anchor: "start",
-    title: [{ x: 34, y: 78, size: 38, lines: ["ADVERTISE HERE"] }],
-    dims: { x: 34, y: 112, size: 19 },
+    title: { x: 34, y: 76, size: 33, lines: ["Advertise here"] },
+    dims: { x: 34, y: 105, size: 16 },
     button: [380, 52, 148, 46, 15],
   },
   "560x300": {
     anchor: "middle",
-    title: [{ x: 280, y: 128, size: 54, lines: ["ADVERTISE HERE"] }],
-    dims: { x: 280, y: 166, size: 23 },
+    title: { x: 280, y: 130, size: 44, lines: ["Advertise here"] },
+    dims: { x: 280, y: 163, size: 19 },
     button: [183, 196, 194, 52, 18],
   },
   "300x250": {
     anchor: "middle",
-    title: [{ x: 150, y: 82, size: 41, lines: ["ADVERTISE", "HERE"] }],
-    dims: { x: 150, y: 156, size: 19 },
+    title: { x: 150, y: 86, size: 35, lines: ["Advertise", "here"] },
+    dims: { x: 150, y: 150, size: 16 },
     button: [68, 178, 164, 44, 16],
   },
   "300x600": {
     anchor: "middle",
-    title: [{ x: 150, y: 236, size: 43, lines: ["ADVERTISE", "HERE"] }],
-    dims: { x: 150, y: 324, size: 22 },
+    title: { x: 150, y: 244, size: 38, lines: ["Advertise", "here"] },
+    dims: { x: 150, y: 316, size: 18 },
     button: [58, 364, 184, 52, 18],
   },
   "320x100": {
     anchor: "start",
-    title: [{ x: 20, y: 36, size: 23, lines: ["ADVERTISE", "HERE"] }],
+    title: { x: 20, y: 36, size: 23, lines: ["Advertise", "here"] },
     dims: { x: 20, y: 80, size: 13 },
     button: [180, 31, 122, 38, 13],
   },
   "300x100": {
     anchor: "start",
-    title: [{ x: 18, y: 36, size: 22.5, lines: ["ADVERTISE", "HERE"] }],
+    title: { x: 18, y: 36, size: 22.5, lines: ["Advertise", "here"] },
     dims: { x: 18, y: 80, size: 13 },
     button: [166, 31, 118, 38, 12.5],
   },
@@ -70,7 +70,10 @@ const LAYOUTS: Record<string, Layout> = {
 
 export const isCallSize = (size: string) => size in LAYOUTS;
 
-/** InfoPype's own banner for selling a space: "ADVERTISE HERE · 728 × 90 · Contact us now". */
+/**
+ * InfoPype's own banner for selling a space: "Advertise here · 728 × 90 · Contact us now". Its letters
+ * come in one by one and an orange wave passes through them (globals.css, .call-letter).
+ */
 export function CallBanner({ size }: { size: string }) {
   const l = LAYOUTS[size];
   if (!l) return null;
@@ -88,60 +91,63 @@ export function CallBanner({ size }: { size: string }) {
         aria-hidden
         className="block h-auto w-full"
       >
-        <rect width={w} height={h} className="fill-ink" />
-        {/* The dashed line of an empty space waiting for an advert */}
         <rect
-          x={7}
-          y={7}
-          width={w - 14}
-          height={h - 14}
-          rx={5}
-          fill="none"
-          strokeWidth={1.5}
-          strokeDasharray="7 6"
-          className="stroke-orange"
+          x={0.5}
+          y={0.5}
+          width={w - 1}
+          height={h - 1}
+          rx={6}
+          className="fill-white stroke-line transition-colors group-hover/call:stroke-orange"
         />
-        {l.title.map((t) =>
-          t.lines.map((line, i) => (
-            <text
-              key={line}
-              x={t.x}
-              y={t.y + i * t.size * 0.98}
-              fontSize={t.size}
-              textAnchor={l.anchor}
-              letterSpacing="-0.02em"
-              className="fill-white font-display font-extrabold"
-            >
-              {line}
-            </text>
-          )),
-        )}
+        {l.title.lines.map((line, i) => (
+          <text
+            key={line}
+            x={l.title.x}
+            y={l.title.y + i * l.title.size}
+            fontSize={l.title.size}
+            textAnchor={l.anchor}
+            letterSpacing="-0.02em"
+            className="fill-ink font-display font-bold"
+          >
+            {[...line].map((c, k) => (
+              <tspan
+                key={k}
+                className="call-letter"
+                style={{ animationDelay: `${(i * 9 + k) * 55}ms` }}
+              >
+                {c}
+              </tspan>
+            ))}
+          </text>
+        ))}
         <text
           x={l.dims.x}
           y={l.dims.y}
           fontSize={l.dims.size}
           textAnchor={l.anchor}
-          className="fill-orange font-semibold tabular-nums"
+          className="call-late fill-body font-medium tabular-nums"
         >
           {w} × {h}
         </text>
-        <rect
-          x={bx}
-          y={by}
-          width={bw}
-          height={bh}
-          rx={6}
-          className="fill-orange transition-colors group-hover/call:fill-white"
-        />
-        <text
-          x={bx + bw / 2}
-          y={by + bh / 2 + bs * 0.36}
-          fontSize={bs}
-          textAnchor="middle"
-          className="fill-ink font-bold"
-        >
-          Contact us now
-        </text>
+        <g className="call-late">
+          <rect
+            x={bx}
+            y={by}
+            width={bw}
+            height={bh}
+            rx={bh / 2}
+            className="fill-orange-soft transition-colors group-hover/call:fill-orange"
+          />
+          <text
+            x={bx + bw / 2}
+            y={by + bh / 2 + bs * 0.36}
+            fontSize={bs}
+            textAnchor="middle"
+            className="fill-ink font-semibold"
+          >
+            Contact us now
+          </text>
+        </g>
       </svg>
     </Link>
   );
