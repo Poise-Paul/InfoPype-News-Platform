@@ -27,11 +27,6 @@ export async function StoryGrid({
   /** The category slug on section pages, for adverts kept to some categories. */
   section?: string;
 }) {
-  const [trending, breaking] = await Promise.all([
-    getTrending(edition).catch(() => []),
-    getBreaking(edition).catch(() => []),
-  ]);
-  const trendingNow = (trending.length ? trending : breaking).slice(0, 5);
   const [lead, ...rest] = list.docs;
 
   return (
@@ -81,12 +76,30 @@ export async function StoryGrid({
           </>
         )}
       </div>
-      <aside className="space-y-6">
-        <TrendingCard stories={trendingNow} />
-        <AdSlot placement="sidebar-mpu" section={section} />
-        <MorningGistCard />
-      </aside>
+      <StorySidebar edition={edition} section={section} />
     </div>
+  );
+}
+
+/** Beside the stories (under them on phones): trending, the 300×250 advert, then the newsletter. */
+export async function StorySidebar({
+  edition,
+  section,
+}: {
+  edition: string;
+  section?: string;
+}) {
+  const [trending, breaking] = await Promise.all([
+    getTrending(edition).catch(() => []),
+    getBreaking(edition).catch(() => []),
+  ]);
+  const trendingNow = (trending.length ? trending : breaking).slice(0, 5);
+  return (
+    <aside className="space-y-6">
+      <TrendingCard stories={trendingNow} />
+      <AdSlot placement="sidebar-mpu" section={section} />
+      <MorningGistCard />
+    </aside>
   );
 }
 

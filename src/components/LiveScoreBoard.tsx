@@ -172,7 +172,7 @@ function DayPicker({
     "grid size-9 shrink-0 place-items-center rounded-full border border-line bg-white text-[15px] hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-35";
 
   return (
-    <div className="mt-8">
+    <div>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -253,7 +253,7 @@ function BoardBody({
 }) {
   if (!board)
     return (
-      <div className="mt-4 grid gap-6 lg:grid-cols-2" aria-busy="true">
+      <div className="mt-4 grid gap-6" aria-busy="true">
         {[0, 1].map((i) => (
           <div key={i} className="h-64 animate-pulse rounded-[14px] bg-sand" />
         ))}
@@ -291,7 +291,7 @@ function BoardBody({
             : "Some results for this day are still being added."}
         </p>
       )}
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid gap-6">
         {competitions.map((c) => (
           <section
             key={c.id}

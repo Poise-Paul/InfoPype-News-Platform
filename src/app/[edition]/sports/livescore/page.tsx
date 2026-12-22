@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AdSlot } from "@/components/AdSlot";
 import { LiveScoreBoard } from "@/components/LiveScoreBoard";
 import { BlockTitle, GridCard } from "@/components/StoryCards";
-import { PageHeader } from "@/components/StoryGrid";
+import { PageHeader, StorySidebar } from "@/components/StoryGrid";
 import { getSection, getSectionStories } from "@/lib/cms";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 /**
  * Today's football, every competition chosen in admin → Site settings → Live scores, then the
  * latest sports news. The page itself is cached; the scores load in the browser and refresh while
- * it is open.
+ * it is open. Adverts sit in the same order as on the category pages.
  */
 export default function LiveScorePage({
   params,
@@ -37,12 +38,38 @@ export default function LiveScorePage({
           ← Sports news
         </Link>
       </PageHeader>
-      <LiveScoreBoard />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {/* 320×100 banner at the top on phones */}
+          <AdSlot
+            placement="mobile-top"
+            section="sports"
+            only="phones"
+            className="mb-6"
+          />
+          <LiveScoreBoard />
+          <AdSlot
+            placement="section-in-feed"
+            section="sports"
+            className="mt-10"
+          />
+        </div>
+        <Suspense fallback={<div />}>
+          <Sidebar params={params} />
+        </Suspense>
+      </div>
       <Suspense fallback={null}>
         <SportsNews params={params} />
       </Suspense>
     </div>
   );
+}
+
+async function Sidebar({
+  params,
+}: Pick<PageProps<"/[edition]/sports/livescore">, "params">) {
+  const { edition } = await params;
+  return <StorySidebar edition={edition} section="sports" />;
 }
 
 /** The latest sports stories under the scores. */
