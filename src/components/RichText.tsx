@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 
 import type { LexicalNode } from '@/lib/types'
 
+import { StoryVideo } from './StoryVideo'
+
 /**
  * Renders the story body as written in the admin's editor (Payload's Lexical JSON).
  * Covers paragraphs, headings, lists, quotes, pull quotes, links, images, dividers and text styling.
@@ -86,6 +88,14 @@ function render(node: LexicalNode, key: number): ReactNode {
           </figure>
         )
       }
+      if (f?.blockType === 'youtube' && f.id) {
+        return (
+          <figure key={key}>
+            <StoryVideo youTube={f.id} upright={f.upright} title={f.caption || 'YouTube video'} />
+            {f.caption && <figcaption>{f.caption}</figcaption>}
+          </figure>
+        )
+      }
       return null
     }
     case 'list':
@@ -123,14 +133,19 @@ function render(node: LexicalNode, key: number): ReactNode {
     }
     case 'upload': {
       const m = node.value as
-        | { url?: string; alt?: string; caption?: string; credit?: string; width?: number; height?: number; sizes?: { card?: { url?: string }; hero?: { url?: string } } }
+        | { url?: string; alt?: string; caption?: string; credit?: string; width?: number; height?: number; mimeType?: string; sizes?: { card?: { url?: string }; hero?: { url?: string } } }
         | undefined
       const src = m?.sizes?.hero?.url || m?.sizes?.card?.url || m?.url
       if (!src) return null
+      const video = m?.mimeType?.startsWith('video/')
       return (
         <figure key={key}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={m?.alt ?? ''} loading="lazy" />
+          {video ? (
+            <StoryVideo src={src} type={m?.mimeType} title={m?.alt || m?.caption || 'Video'} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={src} alt={m?.alt ?? ''} loading="lazy" />
+          )}
           {(m?.caption || m?.credit) && (
             <figcaption>
               {m?.caption}

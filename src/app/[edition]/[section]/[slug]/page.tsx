@@ -17,6 +17,7 @@ import {
   Pill,
   TrendingCard,
 } from "@/components/StoryCards";
+import { StoryVideo } from "@/components/StoryVideo";
 import { ViewTracker } from "@/components/ViewTracker";
 import {
   getBreaking,
@@ -171,6 +172,22 @@ async function StoryPageContent(
     publisher: { "@type": "Organization", name: "InfoPype" },
     mainEntityOfPage: url,
     articleSection: story.category?.name,
+    // Google lists a story's video only when it knows its cover, date and address.
+    video:
+      story.video && heroSrc
+        ? {
+            "@type": "VideoObject",
+            name: story.title,
+            description: story.excerpt ?? story.title,
+            thumbnailUrl: [heroSrc],
+            uploadDate: story.publishedAt ?? story.updatedAt,
+            ...(story.video.type === "youtube"
+              ? {
+                  embedUrl: `https://www.youtube-nocookie.com/embed/${story.video.id}`,
+                }
+              : { contentUrl: story.video.url }),
+          }
+        : undefined,
   };
 
   return (
@@ -277,7 +294,33 @@ async function StoryPageContent(
             <ShareButton url={url} title={shareTitle} />
           </div>
 
-          {heroSrc && (
+          {story.video ? (
+            <figure className="mt-5">
+              <StoryVideo
+                youTube={
+                  story.video.type === "youtube" ? story.video.id : undefined
+                }
+                src={story.video.type === "file" ? story.video.url : undefined}
+                type={
+                  story.video.type === "file" ? story.video.mimeType : undefined
+                }
+                upright={story.video.type === "youtube" && story.video.upright}
+                poster={heroSrc}
+                title={story.title}
+              />
+              {story.video.type === "file" &&
+                (story.video.caption || story.video.credit) && (
+                  <figcaption className="mt-2 text-[10.5px] text-muted">
+                    {[
+                      story.video.caption?.replace(/\.?\s*$/, "."),
+                      story.video.credit && `Video: ${story.video.credit}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  </figcaption>
+                )}
+            </figure>
+          ) : heroSrc ? (
             <figure className="mt-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -296,7 +339,7 @@ async function StoryPageContent(
                 </figcaption>
               )}
             </figure>
-          )}
+          ) : null}
 
           <div className="mt-5 lg:hidden">
             <ShareRow url={url} title={shareTitle} />

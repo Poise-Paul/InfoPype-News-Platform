@@ -116,6 +116,11 @@ export const Verified = ({ size = 14, ...rest }: P) => (
     />
   </svg>
 );
+export const Play = ({ size = 16, ...rest }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden {...rest}>
+    <path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
+  </svg>
+)
 export const Clock = (p: P) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="9" />

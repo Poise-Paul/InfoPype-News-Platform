@@ -16,6 +16,7 @@ import {
   RankedItem,
   SerifCard,
   SmallRow,
+  VideoMark,
 } from "@/components/StoryCards";
 import { TimeAgo } from "@/components/TimeAgo";
 import {
@@ -25,6 +26,7 @@ import {
   getNavigation,
   getSectionStories,
   getSettings,
+  getStory,
   getTopStories,
   getTrending,
 } from "@/lib/cms";
@@ -77,6 +79,11 @@ async function HomeContent({
       </div>
     );
   }
+
+  // A lead story with a main video plays right on the homepage.
+  const leadVideo = lead.hasVideo
+    ? ((await getStory(lead.slug).catch(() => null))?.video ?? null)
+    : null;
 
   const breakingList = breaking.filter((s) => s.id !== lead.id).slice(0, 7);
   const trendingRow = (trending.length ? trending : breaking)
@@ -157,7 +164,7 @@ async function HomeContent({
 
           <div className="order-1 lg:order-2">
             <BlockTitle title="News of the day" />
-            <LeadStory story={lead} />
+            <LeadStory story={lead} video={leadVideo} />
             <AdSlot
               section="home"
               placement="home-under-lead"
@@ -309,13 +316,14 @@ async function HomeContent({
               <article className="group">
                 <Link
                   href={storyHref(sports.stories[0])}
-                  className="block overflow-hidden rounded-md"
+                  className="relative block overflow-hidden rounded-md"
                 >
                   <Img
                     media={sports.stories[0].featuredImage}
                     size="hero"
                     className="aspect-[16/8] w-full transition duration-500 group-hover:scale-[1.02]"
                   />
+                  <VideoMark story={sports.stories[0]} />
                 </Link>
                 <Kicker story={sports.stories[0]} className="mt-3" />
                 <h3 className="mt-1 font-serif text-[22px] leading-tight font-bold sm:text-[26px]">

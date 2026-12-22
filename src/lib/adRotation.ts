@@ -4,6 +4,8 @@ export type Ad = {
   /** Which of the advert's materials (creatives) this is. */
   materialId?: string;
   type: "banner" | "javascript" | "text" | "video" | string;
+  /** The material's size, "728x90"; none for text ads. */
+  size?: string | null;
   displayType?: "normal" | "priority" | "premium" | string;
   /** Targeting: shown on every screen ('all'), phones only ('mobile') or computers only ('desktop'). */
   device?: "all" | "mobile" | "desktop" | string;
@@ -22,7 +24,22 @@ export type Ad = {
   clickUrl: string | null;
 };
 
+/**
+ * InfoPype's own "Advertise here" banner (the admin's Call for Advert): the sizes switched on for the
+ * space, the seconds of its turn between adverts, and the seconds and minutes used in an empty space.
+ */
+export type House = {
+  sizes: string[];
+  turnSeconds: number;
+  emptySeconds: number;
+  everyMinutes: number;
+};
+
+/** The house banner's turn among the adverts, drawn as an ad with no number so nothing is counted. */
+export const HOUSE = "house";
+
 export type Rotation = {
+  house?: House | null;
   ads: Ad[];
   rotateSeconds: number;
   premiumSeconds: number;

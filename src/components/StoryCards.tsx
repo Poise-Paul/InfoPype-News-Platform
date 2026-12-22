@@ -3,9 +3,10 @@ import Link from "next/link";
 import { formatCount } from "@/lib/format";
 import { storyHref } from "@/lib/links";
 import { isUnconfirmed, sectionColor } from "@/lib/sectionColors";
-import type { Media, SectionRef, StoryCard } from "@/lib/types";
+import type { Media, SectionRef, Story, StoryCard } from "@/lib/types";
 
-import { ArrowRight, Flame, Warning } from "./icons";
+import { ArrowRight, Flame, Play, Warning } from "./icons";
+import { StoryVideo } from "./StoryVideo";
 import { TimeAgo } from "./TimeAgo";
 
 // ---------- Building blocks ----------
@@ -35,6 +36,25 @@ export function Img({
       className={`${className} object-cover`}
       loading="lazy"
     />
+  );
+}
+
+/** ▶ in the corner of a card's photo when the story has a main video. The photo's box must be `relative`. */
+export function VideoMark({
+  story,
+  className = "bottom-2.5 left-2.5",
+}: {
+  story: StoryCard;
+  className?: string;
+}) {
+  if (!story.hasVideo) return null;
+  return (
+    <span
+      className={`absolute grid size-8 place-items-center rounded-full bg-black/70 text-white ${className}`}
+    >
+      <Play size={13} className="translate-x-px" />
+      <span className="sr-only">Video</span>
+    </span>
   );
 }
 
@@ -212,20 +232,40 @@ export function DisplayTitle({
 
 // ---------- Homepage (serif) ----------
 
-/** Big "Top Stories" lead. */
-export function LeadStory({ story }: { story: StoryCard }) {
+/** Big "Top Stories" lead. With `video` (the story's main video) readers can play it right there. */
+export function LeadStory({
+  story,
+  video = null,
+}: {
+  story: StoryCard;
+  video?: Story["video"];
+}) {
+  const photo = story.featuredImage;
   return (
     <article className="group">
-      <Link
-        href={storyHref(story)}
-        className="block overflow-hidden rounded-md"
-      >
-        <Img
-          media={story.featuredImage}
-          size="hero"
-          className="aspect-[16/11] w-full transition duration-500 group-hover:scale-[1.02]"
+      {video ? (
+        <StoryVideo
+          youTube={video.type === "youtube" ? video.id : undefined}
+          src={video.type === "file" ? video.url : undefined}
+          type={video.type === "file" ? video.mimeType : undefined}
+          poster={photo?.sizes.hero || photo?.sizes.card || photo?.url}
+          title={story.title}
+          boxed
+          className="rounded-md!"
         />
-      </Link>
+      ) : (
+        <Link
+          href={storyHref(story)}
+          className="relative block overflow-hidden rounded-md"
+        >
+          <Img
+            media={photo}
+            size="hero"
+            className="aspect-[16/11] w-full transition duration-500 group-hover:scale-[1.02]"
+          />
+          <VideoMark story={story} />
+        </Link>
+      )}
       <Kicker story={story} className="mt-3" />
       <h2 className="mt-1.5 font-serif text-[27px] leading-[1.12] font-bold tracking-[-0.015em] sm:text-[31px]">
         <Link href={storyHref(story)} className={hover}>
@@ -306,13 +346,14 @@ export function SerifCard({
     <article className="group">
       <Link
         href={storyHref(story)}
-        className="block overflow-hidden rounded-md"
+        className="relative block overflow-hidden rounded-md"
       >
         <Img
           media={story.featuredImage}
           size="card"
           className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03]"
         />
+        <VideoMark story={story} />
       </Link>
       <Kicker story={story} className="mt-3" />
       <h3
@@ -340,13 +381,14 @@ export function SmallRow({ story }: { story: StoryCard }) {
     <article className="group grid grid-cols-[96px_minmax(0,1fr)] gap-3">
       <Link
         href={storyHref(story)}
-        className="block overflow-hidden rounded-md"
+        className="relative block overflow-hidden rounded-md"
       >
         <Img
           media={story.featuredImage}
           size="thumbnail"
           className="aspect-[4/3] w-full"
         />
+        <VideoMark story={story} />
       </Link>
       <div>
         <Kicker story={story} />
@@ -461,13 +503,14 @@ export function GridCard({ story }: { story: StoryCard }) {
     <article className="group">
       <Link
         href={storyHref(story)}
-        className="block overflow-hidden rounded-xl"
+        className="relative block overflow-hidden rounded-xl"
       >
         <Img
           media={story.featuredImage}
           size="card"
           className="aspect-[4/3] w-full transition duration-500 group-hover:scale-[1.03]"
         />
+        <VideoMark story={story} />
       </Link>
       <Pill section={story.category} className="mt-3" />
       <h3 className="mt-2 font-display text-[16px] leading-[1.2] font-bold tracking-[-0.015em]">
@@ -500,6 +543,7 @@ export function OverlayCard({
         className="absolute inset-0 size-full transition duration-500 group-hover:scale-[1.03]"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+      <VideoMark story={story} className="top-4 right-4" />
       {badge && (
         <span className="absolute top-4 left-4 rounded-full bg-ink/85 px-2.5 py-1 text-[9.5px] font-bold tracking-[0.08em] text-lime uppercase">
           {badge}

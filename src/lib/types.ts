@@ -13,8 +13,20 @@ export type Media = {
   credit?: string | null;
   width?: number | null;
   height?: number | null;
+  mimeType?: string | null;
   sizes: MediaSizes;
 };
+
+/** A story's main video: a YouTube video, or a clip uploaded in the admin. */
+export type StoryVideo =
+  | { type: "youtube"; id: string; upright: boolean }
+  | {
+      type: "file";
+      url: string;
+      mimeType: string;
+      caption: string | null;
+      credit: string | null;
+    };
 
 export type SectionRef = { id: number; name: string; slug: string };
 export type TagRef = { id: number; name: string; slug: string };
@@ -43,6 +55,8 @@ export type StoryCard = {
   pinned: { breaking: boolean; trending: boolean; top: boolean };
   /** Marked Featured in the admin (approved by an Admin before going live): shown with a label. */
   featured: boolean;
+  /** Has a main video: cards show a play mark. */
+  hasVideo: boolean;
   edition: EditionRef | null;
 };
 
@@ -66,6 +80,10 @@ export type LexicalNode = {
     blockType?: string;
     quote?: string;
     attribution?: string | null;
+    /** YouTube block: the video ID, whether it is an upright Short, and its caption. */
+    id?: string;
+    upright?: boolean;
+    caption?: string | null;
   };
   value?: unknown;
   relationTo?: string;
@@ -76,6 +94,7 @@ export type Story = StoryCard & {
   content: { root: LexicalNode } | null;
   /** ⚡ Quick gist points shown under the main photo; empty = no box. */
   gist: string[];
+  video: StoryVideo | null;
   tags: TagRef[];
   metaTitle: string | null;
   metaDescription: string | null;

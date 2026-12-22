@@ -5,10 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   type Ad,
   buildCycle,
+  HOUSE,
+  type House,
   type Rotation,
   startTurn,
   youTubeId,
 } from "@/lib/adRotation";
+
+import { CallBanner, EmptySpaceCall, isCallSize } from "./CallForAdvert";
 
 // Phone spaces take a 300×250 box or a 320×100 / 300×100 strip, so they size to the advert.
 const SIZES: Record<string, string> = {
@@ -65,6 +69,8 @@ export function AdSlot({
   section?: string;
 }) {
   const [rotation, setRotation] = useState<Rotation | null>(null);
+  // No advert here, but Call for Advert is on for this space.
+  const [empty, setEmpty] = useState<House | null>(null);
   const [turn, setTurn] = useState(0);
   const [visible, setVisible] = useState(false);
   // The reader skipped the only ad here: the space closes for this page view.
@@ -80,7 +86,8 @@ export function AdSlot({
     fetch(`/api/ad/${placement}${q}`)
       .then((r) => r.json())
       .then((d: Rotation) => {
-        if (!alive || !d?.ads?.length) return;
+        if (!alive || !d?.ads) return;
+        const sizes = d.house?.sizes.filter(isCallSize) ?? [];
         // Targeting: drop adverts meant for the other kind of screen.
         const phone = window.matchMedia(MEDIA.phones).matches;
         const ads = d.ads.filter(
@@ -89,8 +96,26 @@ export function AdSlot({
             a.device === "all" ||
             (a.device === "mobile" ? phone : !phone),
         );
-        if (!ads.length) return;
-        const r = { ...d, ads };
+        if (!ads.length) {
+          if (d.house && sizes.length) setEmpty({ ...d.house, sizes });
+          return;
+        }
+        // Between adverts it takes the size of one of them, so the space never changes height for it.
+        const size = sizes.find((s) => ads.some((a) => a.size === s));
+        // Clicks say where they came from, for the Ad Manager's reports.
+        const from = `p=${placement}&d=${phone ? "phone" : "computer"}`;
+        const r = {
+          ...d,
+          house: size ? { ...d.house!, sizes: [size] } : null,
+          ads: ads.map((a) =>
+            a.clickUrl?.includes("/api/ads/click/")
+              ? {
+                  ...a,
+                  clickUrl: `${a.clickUrl}${a.clickUrl.includes("?") ? "&" : "?"}${from}`,
+                }
+              : a,
+          ),
+        };
         setRotation(r);
         setTurn(startTurn(ads, buildCycle(r)));
       })
@@ -101,18 +126,38 @@ export function AdSlot({
   }, [placement, only, section]);
 
   const cycle = useMemo(
-    () => (rotation ? buildCycle(rotation) : []),
+    () =>
+      rotation
+        ? [
+            ...buildCycle(rotation),
+            // Every advert has had its turn: one short turn for the house banner.
+            ...(rotation.house
+              ? [
+                  {
+                    index: rotation.ads.length,
+                    seconds: rotation.house.turnSeconds,
+                  },
+                ]
+              : []),
+          ]
+        : [],
     [rotation],
   );
   const current =
     cycle.length && !closed
-      ? rotation!.ads[cycle[turn % cycle.length].index]
+      ? (rotation!.ads[cycle[turn % cycle.length].index] ??
+        houseAd(rotation!.house!.sizes[0]))
       : null;
   // Skip, or a video that has finished: on to the next ad, or close the space if there is no other.
-  const next = useCallback(() => {
-    if (cycle.length < 2) setClosed(true);
-    else setTurn((n) => (n + 1) % cycle.length);
-  }, [cycle.length]);
+  // A skipped advert that is the only one stays away, even when the house banner takes turns with it.
+  const only1 = (rotation?.ads.length ?? 0) < 2;
+  const next = useCallback(
+    (skipped = false) => {
+      if (cycle.length < 2 || (skipped && only1)) setClosed(true);
+      else setTurn((n) => (n + 1) % cycle.length);
+    },
+    [cycle.length, only1],
+  );
   // A video file says when it has ended, so it plays to the end; other ads get their seconds.
   const playsToEnd = isVideoFile(current);
 
@@ -141,12 +186,7 @@ export function AdSlot({
     const k = adKey(current);
     if (current.id > 0 && !counted.current.has(k)) {
       counted.current.add(k);
-      const q = new URLSearchParams({ v: browserId() });
-      if (current.materialId) q.set("m", current.materialId);
-      fetch(`/api/ad-seen/${current.id}?${q}`, {
-        method: "POST",
-        keepalive: true,
-      }).catch(() => {});
+      report(current, placement, { v: browserId() });
     }
     if (cycle.length < 2 || playsToEnd) return;
     const t = window.setTimeout(
@@ -156,6 +196,27 @@ export function AdSlot({
     return () => window.clearTimeout(t);
   }, [visible, current, cycle, turn, playsToEnd]);
 
+  // How far a video was watched: each step is counted once per page view, like views.
+  const onWatch = useCallback(
+    (ad: Ad, step: WatchStep) => {
+      const k = `${adKey(ad)}:${step}`;
+      if (ad.id <= 0 || counted.current.has(k)) return;
+      counted.current.add(k);
+      report(ad, placement, { e: step });
+    },
+    [placement],
+  );
+
+  if (empty) {
+    const call = (
+      <EmptySpaceCall
+        placement={placement}
+        house={empty}
+        className={className}
+      />
+    );
+    return only ? <div className={SHOW[only]}>{call}</div> : call;
+  }
   if (!rotation || !current) return null;
   if (only) className = `${SHOW[only]} ${className}`;
   // Third-party tags run their scripts once, so they stay mounted (hidden) between turns.
@@ -168,6 +229,7 @@ export function AdSlot({
       playing={visible}
       alone={cycle.length < 2}
       onDone={next}
+      onWatch={onWatch}
     />
   );
 
@@ -263,8 +325,45 @@ function browserId() {
   }
 }
 
+/** Steps of watching a video advert: started, a quarter, half, three quarters, to the end, or skipped. */
+type WatchStep = "play" | "q25" | "q50" | "q75" | "end" | "skip";
+
+/** Tells the Ad Manager about a view (`v`) or a video step (`e`), with the space and kind of screen. */
+function report(ad: Ad, placement: string, what: Record<string, string>) {
+  const q = new URLSearchParams({
+    ...what,
+    p: placement,
+    d: window.matchMedia(MEDIA.phones).matches ? "phone" : "computer",
+  });
+  if (ad.materialId) q.set("m", ad.materialId);
+  fetch(`/api/ad-seen/${ad.id}?${q}`, {
+    method: "POST",
+    keepalive: true,
+  }).catch(() => {});
+}
+
 /** An advert can have several materials in one space: each is its own turn. */
 const adKey = (ad: Ad) => `${ad.id}:${ad.materialId ?? ""}`;
+
+/** One object per size, so the space sees the same "ad" on every render. */
+const houseAds = new Map<string, Ad>();
+function houseAd(size: string): Ad {
+  let ad = houseAds.get(size);
+  if (!ad) {
+    ad = {
+      id: 0,
+      type: HOUSE,
+      size,
+      image: null,
+      code: null,
+      headline: null,
+      body: null,
+      clickUrl: null,
+    };
+    houseAds.set(size, ad);
+  }
+  return ad;
+}
 
 /** Text ad spaces shown as one sponsored line inside a story. */
 const TEXT_LINES = new Set(["text-link", "article-text"]);
@@ -280,11 +379,12 @@ type BodyProps = {
   /** The only ad in the space: a video loops instead of moving on. */
   alone: boolean;
   /** Skipped or finished. */
-  onDone: () => void;
+  onDone: (skipped?: boolean) => void;
+  onWatch: (ad: Ad, step: WatchStep) => void;
 };
 
 /** One ad, drawn for the kind of space it is in. Keyed by advert + material, so each new turn fades in. */
-function AdBody({ ad, placement, playing, alone, onDone }: BodyProps) {
+function AdBody({ ad, placement, playing, alone, onDone, onWatch }: BodyProps) {
   if (placement === "home-text-strip") {
     if (!ad.headline || !ad.clickUrl) return null;
     return (
@@ -335,6 +435,8 @@ function AdBody({ ad, placement, playing, alone, onDone }: BodyProps) {
     );
   }
 
+  if (ad.type === HOUSE) return <CallBanner size={ad.size ?? ""} />;
+
   if (ad.type === "video")
     return (
       <VideoAd
@@ -343,6 +445,7 @@ function AdBody({ ad, placement, playing, alone, onDone }: BodyProps) {
         playing={playing}
         alone={alone}
         onDone={onDone}
+        onWatch={onWatch}
       />
     );
 
@@ -418,12 +521,14 @@ function VideoAd({
   playing,
   alone,
   onDone,
+  onWatch,
 }: {
   ad: Ad;
   wide: boolean;
   playing: boolean;
   alone: boolean;
-  onDone: () => void;
+  onDone: (skipped?: boolean) => void;
+  onWatch: (ad: Ad, step: WatchStep) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [played, setPlayed] = useState(0);
@@ -465,9 +570,10 @@ function VideoAd({
   // YouTube can't tell us how far it got, so count on-screen seconds instead (also where sound picks up).
   useEffect(() => {
     if (!yt || !playing) return;
+    if (played === 1) onWatch(ad, "play");
     const t = window.setTimeout(() => setPlayed((n) => n + 1), 1000);
     return () => window.clearTimeout(t);
-  }, [yt, playing, played]);
+  }, [yt, playing, played, ad, onWatch]);
 
   if (!ad.videoUrl) return null;
   const canSkip = played >= SKIP_AFTER;
@@ -496,11 +602,22 @@ function VideoAd({
           playsInline
           preload="metadata"
           onTimeUpdate={(e) => {
-            const t = Math.floor(e.currentTarget.currentTime);
+            const { currentTime, duration } = e.currentTarget;
+            const t = Math.floor(currentTime);
+            if (currentTime > 0) onWatch(ad, "play");
+            // A looping video never says it ended, so almost the end counts as the end.
+            const share = duration > 0 ? currentTime / duration : 0;
+            if (share >= 0.25) onWatch(ad, "q25");
+            if (share >= 0.5) onWatch(ad, "q50");
+            if (share >= 0.75) onWatch(ad, "q75");
+            if (share >= 0.97) onWatch(ad, "end");
             setPlayed((p) => Math.max(p, t));
           }}
-          onEnded={onDone}
-          onError={onDone}
+          onEnded={() => {
+            onWatch(ad, "end");
+            onDone();
+          }}
+          onError={() => onDone(true)}
           className="absolute inset-0 size-full object-cover"
         />
       )}
@@ -513,7 +630,10 @@ function VideoAd({
       {canSkip ? (
         <button
           type="button"
-          onClick={onDone}
+          onClick={() => {
+            onWatch(ad, "skip");
+            onDone(true);
+          }}
           className={`absolute top-2 right-2 ${pill} hover:bg-black/80`}
         >
           Skip ad ›
@@ -561,7 +681,16 @@ function VideoAd({
 /** Speaker icon: waves when the sound is on, a cross when it is off. */
 function SoundIcon({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
       {on ? (
         <>

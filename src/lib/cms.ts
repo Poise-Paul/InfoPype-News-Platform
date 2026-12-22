@@ -128,6 +128,7 @@ export function toCard(p: AnyDoc): StoryCard {
       top: Boolean(p.pinned?.top ?? p.pinTopStories),
     },
     featured: Boolean(p.featured),
+    hasVideo: Boolean(p.hasVideo ?? (p.video || p.videoUrl)),
     edition:
       p.edition && typeof p.edition === "object"
         ? {
@@ -139,10 +140,25 @@ export function toCard(p: AnyDoc): StoryCard {
   };
 }
 
+const videoOf = (v: AnyDoc | null | undefined): Story["video"] => {
+  if (v?.type === "youtube" && /^[\w-]{11}$/.test(v.id ?? ""))
+    return { type: "youtube", id: v.id, upright: Boolean(v.upright) };
+  if (v?.type === "file" && v.url)
+    return {
+      type: "file",
+      url: String(v.url),
+      mimeType: String(v.mimeType ?? "video/mp4"),
+      caption: v.caption ?? null,
+      credit: v.credit ?? null,
+    };
+  return null;
+};
+
 function toStory(p: AnyDoc): Story {
   return {
     ...toCard(p),
     content: p.content ?? null,
+    video: videoOf(p.video),
     gist: Array.isArray(p.gist) ? p.gist.map(String).filter(Boolean) : [],
     tags: Array.isArray(p.tags)
       ? (p.tags.map(refOf).filter(Boolean) as Story["tags"])

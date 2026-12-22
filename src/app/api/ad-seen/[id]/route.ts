@@ -1,6 +1,9 @@
 import { previewStyle } from "@/lib/adPreview";
 
-/** Counts one view of an advert's material (once per material per page view, when it is actually on screen). */
+/**
+ * With `e`, counts how far a video advert was watched ("play", "q25"… "end", "skip"). Otherwise
+ * counts one view of an advert's material (once per material per page view, when it is actually on screen).
+ */
 export async function POST(
   req: Request,
   ctx: RouteContext<"/api/ad-seen/[id]">,
@@ -20,10 +23,22 @@ export async function POST(
   // Anonymous browser id, for unique views.
   const v = sp.get("v");
   if (v && /^[a-f0-9]{16,64}$/.test(v)) q.set("v", v);
-  await fetch(`${cms}/api/ads/seen/${id}${q.size ? `?${q}` : ""}`, {
-    method: "POST",
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  }).catch(() => {});
+  // The ad space and kind of screen, for the Ad Manager's reports.
+  const p = sp.get("p");
+  if (p && /^[a-z0-9-]{1,40}$/.test(p)) q.set("p", p);
+  const d = sp.get("d");
+  if (d === "phone" || d === "computer") q.set("d", d);
+  const e = sp.get("e");
+  if (e && !/^(play|q25|q50|q75|end|skip)$/.test(e))
+    return new Response(null, { status: 400 });
+  if (e) q.set("e", e);
+  await fetch(
+    `${cms}/api/ads/${e ? "watched" : "seen"}/${id}${q.size ? `?${q}` : ""}`,
+    {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    },
+  ).catch(() => {});
   return new Response(null, { status: 204 });
 }

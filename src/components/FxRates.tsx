@@ -12,12 +12,12 @@ export async function FxRates({ className = "" }: { className?: string }) {
     <p
       title={said}
       aria-label={said}
-      className={`h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[13px] font-semibold whitespace-nowrap text-ink tabular-nums ${className}`}
+      className={`h-10 items-center gap-1.5 rounded-md bg-ink px-3 text-[13px] font-semibold whitespace-nowrap text-white tabular-nums ${className}`}
     >
       <span className="text-orange">₦{money(fx.ngn)}</span>
-      <span aria-hidden className="text-line">/</span>
+      <span aria-hidden className="text-white/35">/</span>
       <span>$1.00</span>
-      <span aria-hidden className="text-line">/</span>
+      <span aria-hidden className="text-white/35">/</span>
       <span>£{money(fx.gbp)}</span>
     </p>
   );
