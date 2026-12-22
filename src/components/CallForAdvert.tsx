@@ -10,6 +10,8 @@ const HREF = "/contact#advertising";
 
 type Text = { x: number; y: number; size: number };
 type Layout = {
+  /** What this size is called, after its measurements. */
+  name: string;
   anchor: "start" | "middle";
   title: Text & { lines: string[] };
   dims: Text;
@@ -19,52 +21,60 @@ type Layout = {
 
 const LAYOUTS: Record<string, Layout> = {
   "970x90": {
-    anchor: "start",
-    title: { x: 40, y: 57, size: 34, lines: ["Advertise here"] },
-    dims: { x: 306, y: 55, size: 18 },
-    button: [748, 21, 184, 48, 18],
+    name: "Long banner",
+    anchor: "middle",
+    title: { x: 485, y: 45, size: 30, lines: ["Advertise here"] },
+    dims: { x: 485, y: 68, size: 15 },
+    button: [768, 24, 172, 42, 16],
   },
   "728x90": {
-    anchor: "start",
-    title: { x: 30, y: 55, size: 30, lines: ["Advertise here"] },
-    dims: { x: 264, y: 53, size: 16 },
-    button: [540, 22, 160, 46, 16],
+    name: "Leaderboard",
+    anchor: "middle",
+    title: { x: 364, y: 45, size: 28, lines: ["Advertise here"] },
+    dims: { x: 364, y: 67, size: 14 },
+    button: [554, 25, 148, 40, 15],
   },
   "560x150": {
-    anchor: "start",
-    title: { x: 34, y: 76, size: 33, lines: ["Advertise here"] },
-    dims: { x: 34, y: 105, size: 16 },
-    button: [380, 52, 148, 46, 15],
+    name: "Banner",
+    anchor: "middle",
+    title: { x: 280, y: 52, size: 31, lines: ["Advertise here"] },
+    dims: { x: 280, y: 76, size: 15 },
+    button: [206, 92, 148, 38, 14.5],
   },
   "560x300": {
+    name: "Video",
     anchor: "middle",
     title: { x: 280, y: 130, size: 44, lines: ["Advertise here"] },
-    dims: { x: 280, y: 163, size: 19 },
-    button: [183, 196, 194, 52, 18],
+    dims: { x: 280, y: 162, size: 19 },
+    button: [183, 194, 194, 52, 18],
   },
   "300x250": {
+    name: "Box",
     anchor: "middle",
-    title: { x: 150, y: 86, size: 35, lines: ["Advertise", "here"] },
-    dims: { x: 150, y: 150, size: 16 },
-    button: [68, 178, 164, 44, 16],
+    title: { x: 150, y: 84, size: 35, lines: ["Advertise", "here"] },
+    dims: { x: 150, y: 149, size: 16 },
+    button: [68, 176, 164, 44, 16],
   },
   "300x600": {
+    name: "Half page",
     anchor: "middle",
     title: { x: 150, y: 244, size: 38, lines: ["Advertise", "here"] },
-    dims: { x: 150, y: 316, size: 18 },
-    button: [58, 364, 184, 52, 18],
+    dims: { x: 150, y: 315, size: 17 },
+    button: [58, 350, 184, 50, 17],
   },
   "320x100": {
+    name: "Phone banner",
     anchor: "start",
-    title: { x: 20, y: 36, size: 23, lines: ["Advertise", "here"] },
-    dims: { x: 20, y: 80, size: 13 },
-    button: [180, 31, 122, 38, 13],
+    title: { x: 20, y: 38, size: 22, lines: ["Advertise", "here"] },
+    dims: { x: 20, y: 80, size: 11.5 },
+    button: [184, 31, 118, 38, 13],
   },
   "300x100": {
+    name: "Phone banner",
     anchor: "start",
-    title: { x: 18, y: 36, size: 22.5, lines: ["Advertise", "here"] },
-    dims: { x: 18, y: 80, size: 13 },
-    button: [166, 31, 118, 38, 12.5],
+    title: { x: 18, y: 38, size: 22, lines: ["Advertise", "here"] },
+    dims: { x: 18, y: 80, size: 11 },
+    button: [170, 31, 114, 38, 12.5],
   },
 };
 
@@ -92,12 +102,14 @@ export function CallBanner({ size }: { size: string }) {
         className="block h-auto w-full"
       >
         <rect
-          x={0.5}
-          y={0.5}
-          width={w - 1}
-          height={h - 1}
+          x={0.75}
+          y={0.75}
+          width={w - 1.5}
+          height={h - 1.5}
           rx={6}
-          className="fill-white stroke-line transition-colors group-hover/call:stroke-orange"
+          strokeWidth={1.5}
+          strokeDasharray="5 4"
+          className="fill-sand stroke-[#cdc3b8] transition-colors group-hover/call:stroke-orange"
         />
         {l.title.lines.map((line, i) => (
           <text
@@ -125,9 +137,9 @@ export function CallBanner({ size }: { size: string }) {
           y={l.dims.y}
           fontSize={l.dims.size}
           textAnchor={l.anchor}
-          className="call-late fill-body font-medium tabular-nums"
+          className="call-late fill-[#6f655c] tabular-nums"
         >
-          {w} × {h}
+          {w} × {h} · {l.name}
         </text>
         <g className="call-late">
           <rect
@@ -136,7 +148,7 @@ export function CallBanner({ size }: { size: string }) {
             width={bw}
             height={bh}
             rx={bh / 2}
-            className="fill-orange-soft transition-colors group-hover/call:fill-orange"
+            className="fill-white stroke-line transition-colors group-hover/call:fill-orange group-hover/call:stroke-orange"
           />
           <text
             x={bx + bw / 2}
