@@ -24,11 +24,13 @@ export async function POST(
   // Anonymous browser id, for unique views.
   const v = sp.get("v");
   if (v && /^[a-f0-9]{16,64}$/.test(v)) q.set("v", v);
-  // The ad space and kind of screen, for the Ad Manager's reports.
+  // The ad space, kind of screen and operating system, for the Ad Manager's reports.
   const p = sp.get("p");
   if (p && /^[a-z0-9-]{1,40}$/.test(p)) q.set("p", p);
   const d = sp.get("d");
   if (d === "phone" || d === "computer") q.set("d", d);
+  const o = sp.get("o");
+  if (o && /^[a-z]{1,12}$/.test(o)) q.set("o", o);
   const e = sp.get("e");
   if (e && !/^(viewable|play|q25|q50|q75|end|skip)$/.test(e))
     return new Response(null, { status: 400 });

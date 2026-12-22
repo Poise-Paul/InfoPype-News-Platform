@@ -148,14 +148,14 @@ export function CallBanner({ size }: { size: string }) {
             width={bw}
             height={bh}
             rx={bh / 2}
-            className="fill-white stroke-line transition-colors group-hover/call:fill-orange group-hover/call:stroke-orange"
+            className="fill-orange transition-colors group-hover/call:fill-orange-dark"
           />
           <text
             x={bx + bw / 2}
             y={by + bh / 2 + bs * 0.36}
             fontSize={bs}
             textAnchor="middle"
-            className="fill-ink font-semibold"
+            className="fill-white font-semibold"
           >
             Contact us now
           </text>

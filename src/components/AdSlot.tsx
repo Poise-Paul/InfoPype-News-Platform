@@ -104,7 +104,7 @@ export function AdSlot({
         const size = sizes.find((s) => ads.some((a) => a.size === s));
         // Clicks say where they came from, for the Ad Manager's reports.
         const v = browserId();
-        const from = `p=${placement}&d=${phone ? "phone" : "computer"}${v ? `&v=${v}` : ""}`;
+        const from = `p=${placement}&d=${phone ? "phone" : "computer"}&o=${system()}${v ? `&v=${v}` : ""}`;
         const r = {
           ...d,
           house: size ? { ...d.house!, sizes: [size] } : null,
@@ -333,15 +333,29 @@ function browserId() {
   }
 }
 
+/** The reader's operating system, for the Ad Manager's reports. Only its name is ever sent. */
+function system() {
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  // iPads call themselves Macs, but no Mac has a touch screen.
+  if (/Macintosh/i.test(ua))
+    return navigator.maxTouchPoints > 1 ? "ios" : "mac";
+  if (/Windows/i.test(ua)) return "windows";
+  if (/CrOS/i.test(ua)) return "chromeos";
+  return /Linux/i.test(ua) ? "linux" : "other";
+}
+
 /** On screen for a full second ("viewable"), or a step of watching a video advert: started, a quarter, half, three quarters, to the end, or skipped. */
 type WatchStep = "viewable" | "play" | "q25" | "q50" | "q75" | "end" | "skip";
 
-/** Tells the Ad Manager about a view (`v`) or a video step (`e`), with the space and kind of screen. */
+/** Tells the Ad Manager about a view (`v`) or a video step (`e`), with the space, kind of screen and system. */
 function report(ad: Ad, placement: string, what: Record<string, string>) {
   const q = new URLSearchParams({
     ...what,
     p: placement,
     d: window.matchMedia(MEDIA.phones).matches ? "phone" : "computer",
+    o: system(),
   });
   if (ad.materialId) q.set("m", ad.materialId);
   fetch(`/api/ad-seen/${ad.id}?${q}`, {
