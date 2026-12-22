@@ -118,6 +118,9 @@ const SAMPLES: Record<string, Sample[]> = {
   // Section, tag, trending and search pages
   "section-in-feed": [LUMO_728, JOLLOF_728],
 };
+// Story and category pages have the same two banners as the homepage.
+SAMPLES["inner-banner"] = SAMPLES["home-under-lead"];
+SAMPLES["inner-long"] = SAMPLES["home-mid"];
 
 /** Text ads (made-up brands, 35–60 characters): the strip under the menu and the lines in stories. */
 const TEXT_SAMPLES = [
@@ -180,7 +183,7 @@ export function sampleAds(placement: string, style: PreviewStyle) {
     headline,
     clickUrl: "https://example.com/eko-lights",
   });
-  if (placement === "home-video") {
+  if (placement === "home-video" || placement === "inner-video") {
     return [
       video(-1, "v1", "Two nights of music by the lagoon, 27–28 December"),
       video(-1, "v2", "Early-bird tickets from ₦15,000 until Christmas Eve"),

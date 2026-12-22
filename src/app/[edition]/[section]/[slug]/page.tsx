@@ -427,7 +427,15 @@ async function StoryPageContent(
           />
 
           <Reactions slug={story.slug} />
+          {/* Video ads (560×300) */}
+          <AdSlot placement="inner-video" section={section} className="mt-10" />
           <Comments slug={story.slug} />
+          <AdSlot
+            placement="inner-banner"
+            section={section}
+            only="computers"
+            className="mt-10"
+          />
         </article>
 
         <aside className="space-y-6">
@@ -466,6 +474,14 @@ async function StoryPageContent(
           </div>
         </section>
       )}
+
+      {/* 970×90 at the bottom of the page */}
+      <AdSlot
+        placement="inner-long"
+        section={section}
+        only="computers"
+        className="mt-14"
+      />
     </div>
   );
 }

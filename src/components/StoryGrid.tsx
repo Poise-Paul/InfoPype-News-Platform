@@ -41,6 +41,12 @@ export async function StoryGrid({
         ) : (
           <>
             <OverlayCard story={lead} badge={badge} lead />
+            <AdSlot
+              placement="inner-banner"
+              section={section}
+              only="computers"
+              className="mt-8"
+            />
             {rest.length > 0 && (
               <div className="mt-8 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((s) => (
@@ -53,6 +59,8 @@ export async function StoryGrid({
               section={section}
               className="mt-10"
             />
+            {/* Video ads (560×300) */}
+            <AdSlot placement="inner-video" section={section} className="mt-10" />
             {moreHref && (list.page < list.totalPages || list.page > 1) && (
               <div className="mt-10 flex justify-center gap-3">
                 {list.page > 1 && (
@@ -77,6 +85,13 @@ export async function StoryGrid({
         )}
       </div>
       <StorySidebar edition={edition} section={section} />
+      {/* 970×90 at the bottom, across both columns */}
+      <AdSlot
+        placement="inner-long"
+        section={section}
+        only="computers"
+        className="lg:col-span-2"
+      />
     </div>
   );
 }

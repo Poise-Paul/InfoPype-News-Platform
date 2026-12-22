@@ -32,6 +32,9 @@ const SIZES: Record<string, string> = {
   "article-bottom": "max-w-[728px] min-h-[90px]",
   "article-end": "max-w-[728px] min-h-[90px]",
   "section-in-feed": "max-w-[728px] min-h-[90px]",
+  "inner-banner": "max-w-[560px] min-h-[150px]",
+  "inner-video": "max-w-[560px]",
+  "inner-long": "max-w-[970px] min-h-[90px]",
 };
 
 /** Screen sizes a placement is for: phones (under 768px), computers (768px+, tablets too) or wide (1024px+, where the sidebar shows). */
@@ -463,7 +466,7 @@ function AdBody({ ad, placement, playing, alone, onDone, onWatch }: BodyProps) {
     return (
       <VideoAd
         ad={ad}
-        wide={placement === "home-video"}
+        wide={placement === "home-video" || placement === "inner-video"}
         playing={playing}
         alone={alone}
         onDone={onDone}

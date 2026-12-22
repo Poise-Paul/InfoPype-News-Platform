@@ -53,6 +53,14 @@ export default function LiveScorePage({
             section="sports"
             className="mt-10"
           />
+          <AdSlot
+            placement="inner-banner"
+            section="sports"
+            only="computers"
+            className="mt-10"
+          />
+          {/* Video ads (560×300) */}
+          <AdSlot placement="inner-video" section="sports" className="mt-10" />
         </div>
         <Suspense fallback={<div />}>
           <Sidebar params={params} />
@@ -61,6 +69,12 @@ export default function LiveScorePage({
       <Suspense fallback={null}>
         <SportsNews params={params} />
       </Suspense>
+      <AdSlot
+        placement="inner-long"
+        section="sports"
+        only="computers"
+        className="mt-14"
+      />
     </div>
   );
 }
