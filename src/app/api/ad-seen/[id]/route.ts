@@ -1,7 +1,8 @@
 import { previewStyle } from "@/lib/adPreview";
 
 /**
- * With `e`, counts how far a video advert was watched ("play", "q25"… "end", "skip"). Otherwise
+ * With `e`, counts an advert on screen for a full second ("viewable") or how far a video was
+ * watched ("play", "q25"… "end", "skip"). Otherwise
  * counts one view of an advert's material (once per material per page view, when it is actually on screen).
  */
 export async function POST(
@@ -29,7 +30,7 @@ export async function POST(
   const d = sp.get("d");
   if (d === "phone" || d === "computer") q.set("d", d);
   const e = sp.get("e");
-  if (e && !/^(play|q25|q50|q75|end|skip)$/.test(e))
+  if (e && !/^(viewable|play|q25|q50|q75|end|skip)$/.test(e))
     return new Response(null, { status: 400 });
   if (e) q.set("e", e);
   await fetch(

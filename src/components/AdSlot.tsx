@@ -103,7 +103,8 @@ export function AdSlot({
         // Between adverts it takes the size of one of them, so the space never changes height for it.
         const size = sizes.find((s) => ads.some((a) => a.size === s));
         // Clicks say where they came from, for the Ad Manager's reports.
-        const from = `p=${placement}&d=${phone ? "phone" : "computer"}`;
+        const v = browserId();
+        const from = `p=${placement}&d=${phone ? "phone" : "computer"}${v ? `&v=${v}` : ""}`;
         const r = {
           ...d,
           house: size ? { ...d.house!, sizes: [size] } : null,
@@ -206,6 +207,13 @@ export function AdSlot({
     },
     [placement],
   );
+
+  // Viewable impression, the industry's way: half of the space on screen for one full second.
+  useEffect(() => {
+    if (!visible || !current) return;
+    const t = window.setTimeout(() => onWatch(current, "viewable"), 1000);
+    return () => window.clearTimeout(t);
+  }, [visible, current, onWatch]);
 
   if (empty) {
     const call = (
@@ -325,8 +333,8 @@ function browserId() {
   }
 }
 
-/** Steps of watching a video advert: started, a quarter, half, three quarters, to the end, or skipped. */
-type WatchStep = "play" | "q25" | "q50" | "q75" | "end" | "skip";
+/** On screen for a full second ("viewable"), or a step of watching a video advert: started, a quarter, half, three quarters, to the end, or skipped. */
+type WatchStep = "viewable" | "play" | "q25" | "q50" | "q75" | "end" | "skip";
 
 /** Tells the Ad Manager about a view (`v`) or a video step (`e`), with the space and kind of screen. */
 function report(ad: Ad, placement: string, what: Record<string, string>) {
