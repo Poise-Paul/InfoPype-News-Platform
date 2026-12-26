@@ -42,7 +42,7 @@ const LAYOUTS: Record<string, Layout> = {
     button: [206, 92, 148, 38, 14.5],
   },
   "560x300": {
-    name: "Video",
+    name: "Video or Banner",
     anchor: "middle",
     title: { x: 280, y: 130, size: 44, lines: ["Advertise here"] },
     dims: { x: 280, y: 162, size: 19 },

@@ -156,21 +156,11 @@ async function HomeContent({
                 See more breaking news
               </MoreButton>
             )}
-            <ContactCard
-              email={settings?.contactBox.email ?? null}
-              whatsapp={settings?.contactBox.whatsapp ?? null}
-            />
           </div>
 
           <div className="order-1 lg:order-2">
             <BlockTitle title="News of the day" />
             <LeadStory story={lead} video={leadVideo} />
-            <AdSlot
-              section="home"
-              placement="home-under-lead"
-              only="computers"
-              className="mt-6"
-            />
             {/* Video ads (560×300): skippable, several take turns */}
             <AdSlot section="home" placement="home-video" className="mt-6" />
             <AdSlot
