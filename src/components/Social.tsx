@@ -1,20 +1,25 @@
-import type { SiteSettings } from '@/lib/types'
+import type { SiteSettings } from "@/lib/types";
 
-import { ArrowUpRight } from './icons'
+import { ArrowUpRight } from "./icons";
 
 export const SOCIALS = [
-  { key: 'facebook', label: 'Facebook', short: 'f' },
-  { key: 'x', label: 'X', short: 'X' },
-  { key: 'instagram', label: 'Instagram', short: 'IG' },
-  { key: 'linkedin', label: 'LinkedIn', short: 'in' },
-  { key: 'tiktok', label: 'TikTok', short: 'TT' },
-  { key: 'medium', label: 'Medium', short: 'M' },
-] as const
+  { key: "linkedin", label: "LinkedIn", short: "in" },
+  { key: "facebook", label: "Facebook", short: "f" },
+  { key: "instagram", label: "Instagram", short: "IG" },
+  { key: "x", label: "X", short: "X" },
+  { key: "threads", label: "Threads", short: "@" },
+  { key: "bluesky", label: "Bluesky", short: "BS" },
+  { key: "tiktok", label: "TikTok", short: "TT" },
+  { key: "whatsappChannel", label: "WhatsApp Channel", short: "WA" },
+  { key: "telegram", label: "Telegram Channel", short: "TG" },
+  { key: "lekeelekee", label: "LekeeLekee", short: "LL" },
+] as const;
 
-const present = (social: SiteSettings['social']) => SOCIALS.filter((s) => social[s.key])
+const present = (social: SiteSettings["social"]) =>
+  SOCIALS.filter((s) => social[s.key]);
 
 /** Small round icons in the top bar (only the accounts filled in under Site Settings). */
-export function SocialIcons({ social }: { social: SiteSettings['social'] }) {
+export function SocialIcons({ social }: { social: SiteSettings["social"] }) {
   return (
     <ul className="flex items-center gap-1.5">
       {present(social).map((s) => (
@@ -31,13 +36,13 @@ export function SocialIcons({ social }: { social: SiteSettings['social'] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }
 
 /** Outlined pills with ↗ in the footer. */
-export function SocialPills({ social }: { social: SiteSettings['social'] }) {
-  const list = present(social)
-  if (!list.length) return null
+export function SocialPills({ social }: { social: SiteSettings["social"] }) {
+  const list = present(social);
+  if (!list.length) return null;
   return (
     <ul className="flex flex-wrap gap-2">
       {list.map((s) => (
@@ -53,5 +58,5 @@ export function SocialPills({ social }: { social: SiteSettings['social'] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }

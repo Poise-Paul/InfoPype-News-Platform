@@ -126,7 +126,16 @@ export type SiteSettings = {
   breakingTickerText: string | null;
   social: Partial<
     Record<
-      "facebook" | "x" | "instagram" | "linkedin" | "tiktok" | "medium",
+      | "linkedin"
+      | "facebook"
+      | "instagram"
+      | "x"
+      | "threads"
+      | "bluesky"
+      | "tiktok"
+      | "whatsappChannel"
+      | "telegram"
+      | "lekeelekee",
       string
     >
   >;
