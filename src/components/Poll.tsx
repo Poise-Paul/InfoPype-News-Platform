@@ -157,7 +157,15 @@ export function Poll({
       alive = false;
     };
   }, [story, index]);
-
+  // Keeps every copy of the same poll on the page in step
+  useEffect(() => {
+    const sync = (e: Event) => {
+      const next = (e as CustomEvent<Data>).detail;
+      setPoll((current) => (current?.id === next.id ? next : current));
+    };
+    window.addEventListener("poll-voted", sync);
+    return () => window.removeEventListener("poll-voted", sync);
+  }, []);
   if (!poll) return null;
   const done = Boolean(poll.voted) || poll.closed;
   const total = poll.options.reduce((n, o) => n + (o.votes ?? 0), 0);
@@ -174,6 +182,7 @@ export function Poll({
       const d = await res.json();
       if (!res.ok || !d.poll) throw new Error();
       setPoll(d.poll);
+      window.dispatchEvent(new CustomEvent("poll-voted", { detail: d.poll }));
     } catch {
       setError("Your vote didn’t go through. Please try again.");
     } finally {
