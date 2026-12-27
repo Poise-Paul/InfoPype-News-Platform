@@ -461,6 +461,7 @@ async function StoryPageContent(
 
         <aside className="space-y-6">
           <AdSlot placement="sidebar-mpu" section={section} only="wide" />
+          <Poll story={story.slug} className="hidden lg:block" />
           <TrendingCard stories={trendingNow} />
           <div className="sticky top-20">
             <AdSlot
