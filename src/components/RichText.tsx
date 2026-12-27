@@ -51,34 +51,38 @@ function render(node: LexicalNode, key: number): ReactNode {
   const align = typeof node.format === 'string' ? (ALIGN[node.format] ?? undefined) : undefined
 
   switch (node.type) {
-    case 'text':
-      return text(node, key)
-    case 'linebreak':
-      return <br key={key} />
-    case 'tab':
-      return <span key={key}> </span>
-    case 'paragraph': {
-      const kids = children(node)
+    case "text":
+      return text(node, key);
+    case "linebreak":
+      return <br key={key} />;
+    case "tab":
+      return <span key={key}> </span>;
+    case "paragraph": {
+      const kids = children(node);
       return kids.length ? (
         <p key={key} className={align}>
           {kids}
         </p>
-      ) : null
+      ) : null;
     }
-    case 'heading': {
-      const Tag = (['h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tag ?? '') ? node.tag : 'h2') as 'h2'
+    case "heading": {
+      const Tag = (
+        ["h2", "h3", "h4", "h5", "h6"].includes(node.tag ?? "")
+          ? node.tag
+          : "h2"
+      ) as "h2";
       return (
         <Tag key={key} className={align}>
           {children(node)}
         </Tag>
-      )
+      );
     }
-    case 'quote':
-      return <blockquote key={key}>{children(node)}</blockquote>
-    case 'block': {
+    case "quote":
+      return <blockquote key={key}>{children(node)}</blockquote>;
+    case "block": {
       // Editor blocks from the "+" menu. Pull quote: the quote, then "— who said it".
-      const f = node.fields
-      if (f?.blockType === 'pullQuote' && f.quote) {
+      const f = node.fields;
+      if (f?.blockType === "pullQuote" && f.quote) {
         return (
           <figure key={key} className="pull-quote">
             <blockquote>
@@ -86,79 +90,137 @@ function render(node: LexicalNode, key: number): ReactNode {
             </blockquote>
             {f.attribution && <figcaption>— {f.attribution}</figcaption>}
           </figure>
-        )
+        );
       }
-      if (f?.blockType === 'youtube' && f.id) {
+      if (f?.blockType === "youtube" && f.id) {
         return (
           <figure key={key}>
-            <StoryVideo youTube={f.id} upright={f.upright} title={f.caption || 'YouTube video'} />
+            <StoryVideo
+              youTube={f.id}
+              upright={f.upright}
+              title={f.caption || "YouTube video"}
+            />
             {f.caption && <figcaption>{f.caption}</figcaption>}
           </figure>
-        )
+        );
       }
-      return null
+      return null;
     }
-    case 'list':
-      return node.listType === 'number' ? <ol key={key}>{children(node)}</ol> : <ul key={key}>{children(node)}</ul>
-    case 'listitem':
-      return <li key={key}>{children(node)}</li>
-    case 'horizontalrule':
-      return <hr key={key} />
-    case 'link':
-    case 'autolink': {
-      const fields = node.fields ?? {}
+    case "list":
+      return node.listType === "number" ? (
+        <ol key={key}>{children(node)}</ol>
+      ) : (
+        <ul key={key}>{children(node)}</ul>
+      );
+    case "listitem":
+      return <li key={key}>{children(node)}</li>;
+    case "table":
+      return (
+        <div key={key} className="my-6 overflow-x-auto">
+          <table className="w-full min-w-[560px] border-collapse text-left font-sans text-sm">
+            <tbody>{children(node)}</tbody>
+          </table>
+        </div>
+      );
+    case "tablerow":
+      return (
+        <tr key={key} className="border-b border-line">
+          {children(node)}
+        </tr>
+      );
+    case "tablecell": {
+      const cell = node as LexicalNode & {
+        headerState?: number;
+        colSpan?: number;
+        rowSpan?: number;
+      };
+      const Tag = cell.headerState ? "th" : "td";
+      return (
+        <Tag
+          key={key}
+          colSpan={cell.colSpan}
+          rowSpan={cell.rowSpan}
+          className="px-3 py-3 align-top [&_p]:m-0"
+        >
+          {children(node)}
+        </Tag>
+      );
+    }
+    case "horizontalrule":
+      return <hr key={key} />;
+    case "link":
+    case "autolink": {
+      const fields = node.fields ?? {};
       // Internal links point at another story in the admin.
-      const doc = fields.doc?.value as { slug?: string; category?: { slug?: string } } | undefined
-      const internal = fields.linkType === 'internal' && doc?.slug ? `/${doc.category?.slug ?? 'news'}/${doc.slug}` : null
+      const doc = fields.doc?.value as
+        | { slug?: string; category?: { slug?: string } }
+        | undefined;
+      const internal =
+        fields.linkType === "internal" && doc?.slug
+          ? `/${doc.category?.slug ?? "news"}/${doc.slug}`
+          : null;
       if (internal) {
         return (
           <Link key={key} href={internal}>
             {children(node)}
           </Link>
-        )
+        );
       }
-      const href = safeHref(fields.url ?? node.url)
-      if (!href) return <span key={key}>{children(node)}</span>
-      const external = /^https?:/.test(href)
+      const href = safeHref(fields.url ?? node.url);
+      if (!href) return <span key={key}>{children(node)}</span>;
+      const external = /^https?:/.test(href);
       return (
         <a
           key={key}
           href={href}
-          target={fields.newTab || external ? '_blank' : undefined}
-          rel={external ? 'noopener noreferrer' : undefined}
+          target={fields.newTab || external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
         >
           {children(node)}
         </a>
-      )
+      );
     }
-    case 'upload': {
+    case "upload": {
       const m = node.value as
-        | { url?: string; alt?: string; caption?: string; credit?: string; width?: number; height?: number; mimeType?: string; sizes?: { card?: { url?: string }; hero?: { url?: string } } }
-        | undefined
-      const src = m?.sizes?.hero?.url || m?.sizes?.card?.url || m?.url
-      if (!src) return null
-      const video = m?.mimeType?.startsWith('video/')
+        | {
+            url?: string;
+            alt?: string;
+            caption?: string;
+            credit?: string;
+            width?: number;
+            height?: number;
+            mimeType?: string;
+            sizes?: { card?: { url?: string }; hero?: { url?: string } };
+          }
+        | undefined;
+      const src = m?.sizes?.hero?.url || m?.sizes?.card?.url || m?.url;
+      if (!src) return null;
+      const video = m?.mimeType?.startsWith("video/");
       return (
         <figure key={key}>
           {video ? (
-            <StoryVideo src={src} type={m?.mimeType} title={m?.alt || m?.caption || 'Video'} />
+            <StoryVideo
+              src={src}
+              type={m?.mimeType}
+              title={m?.alt || m?.caption || "Video"}
+            />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={m?.alt ?? ''} loading="lazy" />
+            <img src={src} alt={m?.alt ?? ""} loading="lazy" />
           )}
           {(m?.caption || m?.credit) && (
             <figcaption>
               {m?.caption}
-              {m?.caption && m?.credit ? ' · ' : ''}
+              {m?.caption && m?.credit ? " · " : ""}
               {m?.credit}
             </figcaption>
           )}
         </figure>
-      )
+      );
     }
     default:
       // Unknown node types (custom blocks added later) fall back to their text content.
-      return node.children ? <div key={key}>{children(node)}</div> : null
+      return node.children ? <div key={key}>{children(node)}</div> : null;
   }
 }
 
