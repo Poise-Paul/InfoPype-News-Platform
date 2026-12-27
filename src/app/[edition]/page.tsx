@@ -35,6 +35,7 @@ import { isSports, isUnconfirmed } from "@/lib/sectionColors";
 
 const isEntertainment = (slug: string) => slug === "entertainment";
 import type { SectionRef, StoryCard } from "@/lib/types";
+import { Poll } from "@/components/Poll";
 
 type Block = { section: SectionRef; stories: StoryCard[] };
 
@@ -185,6 +186,7 @@ async function HomeContent({
                 </ol>
               </section>
             )}
+            <Poll />
             <DailyPypeCard />
             <ReportCard href="/send-a-gist" />
           </aside>

@@ -31,6 +31,7 @@ import { HUB, editionOrigin } from "@/lib/editions";
 import { formatDateTime, readingMinutes } from "@/lib/format";
 import { sectionHref, storyHref, tagHref } from "@/lib/links";
 import type { Story } from "@/lib/types";
+import { Poll } from "@/components/Poll";
 
 /**
  * Where a story lives: its home country's domain (infopype.ng/…). Copies on other countries'
@@ -425,7 +426,7 @@ async function StoryPageContent(
             only="computers"
             className="mt-10"
           />
-
+          <Poll story={story.slug} className="mt-10" />
           <Reactions slug={story.slug} />
           {/* Video ads (560×300) */}
           <AdSlot placement="inner-video" section={section} className="mt-10" />
