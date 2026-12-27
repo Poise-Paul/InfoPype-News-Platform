@@ -99,6 +99,8 @@ export type Story = StoryCard & {
   metaTitle: string | null;
   metaDescription: string | null;
   socialCaption: string | null;
+  sourceName?: string | null;
+  sourceUrl?: string | null;
   updatedAt: string;
   /** Every live country edition the story runs in, home first ("ng", "gh", …). */
   editions: string[];

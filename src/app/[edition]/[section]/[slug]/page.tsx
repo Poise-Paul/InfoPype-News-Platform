@@ -404,7 +404,27 @@ async function StoryPageContent(
               }}
             />
           </div>
-
+          <p className="mt-8 text-[13px] italic text-muted">
+            {story.sourceName || story.sourceUrl ? (
+              <>
+                Original story from{" "}
+                {story.sourceUrl ? (
+                  <a
+                    href={story.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline hover:text-orange"
+                  >
+                    {story.sourceName || "the source"}
+                  </a>
+                ) : (
+                  story.sourceName
+                )}
+              </>
+            ) : (
+              "Story under remains allegedly as written. Supporting Stories may come with Source(s)."
+            )}
+          </p>
           {story.tags.length > 0 && (
             <ul className="mt-8 flex flex-wrap gap-2" aria-label="Tags">
               {story.tags.map((t) => (

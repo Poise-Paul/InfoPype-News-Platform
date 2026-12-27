@@ -166,6 +166,8 @@ function toStory(p: AnyDoc): Story {
     metaTitle: p.metaTitle ?? null,
     metaDescription: p.metaDescription ?? null,
     socialCaption: p.socialCaption ?? null,
+    sourceName: p.sourceName || null,
+    sourceUrl: p.sourceUrl || null,
     updatedAt: p.updatedAt,
     editions: Array.isArray(p.editions) ? p.editions.map(String) : [],
   };
