@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-
+import { SectionReport } from "@/components/SectionReport";
 import { ArrowRight } from "@/components/icons";
 import { SectionSkeleton } from "@/components/Skeletons";
 import { StoryGrid } from "@/components/StoryGrid";
-import { getSection, getSectionStories } from "@/lib/cms";
-import { formatCount } from "@/lib/format";
+import { getSection, getSectionStories, toCard } from "@/lib/cms";
 import { sectionColor } from "@/lib/sectionColors";
+import { HUB } from "@/lib/editions";
 
 export async function generateMetadata(
   props: PageProps<"/[edition]/[section]">,
@@ -36,12 +36,38 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
   if (!section) notFound();
 
   const page = Math.max(1, Number.parseInt(String(sp.page ?? "1"), 10) || 1);
-  const sort = sp.sort === "popular" ? "popular" : "latest";
-  const list = await getSectionStories(edition, section.id, page, PER_PAGE, sort);
+  const TABS = {
+    latest: "Latest",
+    popular: "Most read",
+    viewed: "Most viewed",
+    commented: "Most commented",
+    shared: "Most shared",
+  };
+  const sort = (
+    Object.hasOwn(TABS, String(sp.sort)) ? String(sp.sort) : "latest"
+  ) as keyof typeof TABS;
+  let list;
+  if (sort === "latest" || sort === "popular") {
+    list = await getSectionStories(edition, section.id, page, PER_PAGE, sort);
+  } else {
+    const q = new URLSearchParams({
+      sort,
+      section: String(section.id),
+      page: String(page),
+      limit: String(PER_PAGE),
+    });
+    if (edition !== HUB) q.set("edition", edition);
+    const res = await fetch(
+      `${process.env.CMS_URL ?? "http://localhost:3000"}/api/public/ranked?${q}`,
+      { next: { revalidate: 300 } },
+    );
+    const d = await res.json();
+    list = { ...d, docs: d.docs.map(toCard) };
+  }
   const color = sectionColor(section.slug);
   const href = (n: number, s = sort) => {
     const q = new URLSearchParams();
-    if (s === "popular") q.set("sort", "popular");
+    if (s !== "latest") q.set("sort", s);
     if (n > 1) q.set("page", String(n));
     const qs = q.toString();
     return `/${section.slug}${qs ? `?${qs}` : ""}`;
@@ -85,22 +111,12 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
             )}
           </div>
           <div className="flex shrink-0 flex-col items-start gap-5 md:items-end">
-            <dl className="flex gap-8">
-              <div>
-                <dt className="sr-only">Stories</dt>
-                <dd className="font-display text-[26px] leading-none font-extrabold tracking-[-0.03em]">
-                  {formatCount(list.totalDocs)}
-                </dd>
-                <dd className="mt-1 text-[11px] opacity-70">Stories</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Updates</dt>
-                <dd className="font-display text-[26px] leading-none font-extrabold tracking-[-0.03em]">
-                  24/7
-                </dd>
-                <dd className="mt-1 text-[11px] opacity-70">Updates</dd>
-              </div>
-            </dl>
+            <SectionReport
+              section={section.id}
+              edition={edition}
+              month={sp.month}
+              sort={sort}
+            />
             <div className="flex flex-wrap gap-3">
               {section.slug === "sports" && (
                 <Link
@@ -126,12 +142,15 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
       </header>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <Link href={href(1, "latest")} className={tab(sort === "latest")}>
-          Latest
-        </Link>
-        <Link href={href(1, "popular")} className={tab(sort === "popular")}>
-          Most read
-        </Link>
+        {Object.entries(TABS).map(([key, name]) => (
+          <Link
+            key={key}
+            href={href(1, key as keyof typeof TABS)}
+            className={tab(sort === key)}
+          >
+            {name}
+          </Link>
+        ))}
       </div>
 
       <StoryGrid
@@ -139,9 +158,9 @@ async function SectionPageContent(props: PageProps<"/[edition]/[section]">) {
         list={list}
         badge={
           page === 1
-            ? sort === "popular"
-              ? "Most read"
-              : "Top gist today"
+            ? sort === "latest"
+              ? "Top gist today"
+              : TABS[sort]
             : undefined
         }
         moreHref={(n) => href(n)}

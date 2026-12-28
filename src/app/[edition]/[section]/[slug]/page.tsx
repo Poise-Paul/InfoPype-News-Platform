@@ -10,6 +10,7 @@ import { StorySkeleton } from "@/components/Skeletons";
 import { Reactions } from "@/components/Reactions";
 import { plainText, RichText } from "@/components/RichText";
 import { ShareButton, ShareRail, ShareRow } from "@/components/ShareButtons";
+import { ShareTracker } from "@/components/ShareTracker";
 import {
   FeaturedTag,
   DisplayTitle,
@@ -194,6 +195,7 @@ async function StoryPageContent(
   return (
     <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
       <ViewTracker postId={story.id} />
+      <ShareTracker slug={story.slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -212,7 +214,7 @@ async function StoryPageContent(
       <div className="grid gap-10 pt-6 lg:grid-cols-[48px_minmax(0,1fr)_300px] lg:pt-8 xl:grid-cols-[56px_minmax(0,1fr)_340px] xl:gap-12">
         {/* Share rail */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24 pt-28">
+          <div data-share className="sticky top-24 pt-28">
             <ShareRail url={url} title={shareTitle} />
           </div>
         </aside>
@@ -292,7 +294,9 @@ async function StoryPageContent(
                   .join(" · ")}
               </p>
             </div>
-            <ShareButton url={url} title={shareTitle} />
+            <span data-share>
+              <ShareButton url={url} title={shareTitle} />
+            </span>
           </div>
 
           {story.video ? (
@@ -342,7 +346,7 @@ async function StoryPageContent(
             </figure>
           ) : null}
 
-          <div className="mt-5 lg:hidden">
+          <div data-share className="mt-5 lg:hidden">
             <ShareRow url={url} title={shareTitle} />
           </div>
 
